@@ -146,6 +146,24 @@
   .dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
   .section-title{font-size:28px;margin:22px 4px 2px}
   footer{margin-top:30px;text-align:center;font-size:12px;color:var(--faint)}
+  .photoPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .photoBtn{border:0;border-radius:18px;padding:18px 12px;background:var(--surface2);display:grid;place-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--ink)}
+  .photoBtn svg{width:26px;height:26px;color:var(--accent)}
+  .photoBtn.primary{background:var(--accent);color:#fff}.photoBtn.primary svg{color:#fff}
+  .bigPreview{aspect-ratio:4/3;border-radius:20px;background:var(--surface2) center/cover no-repeat;position:relative;overflow:hidden}
+  .bigPreview button{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff}
+  .scan{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25);color:#fff;font-weight:600;font-size:14px;backdrop-filter:blur(2px)}
+  .stores{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}
+  .stores .chip{background:var(--surface2);border-radius:999px;white-space:nowrap;padding:8px 14px}
+  .stores .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+  .prod .price{font-weight:700;font-size:15px}
+  .prod .store{font-size:12px;color:var(--muted)}
+  .gain{position:absolute;top:10px;right:10px;z-index:1;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--accent);color:#fff}
+  .gain.low{background:color-mix(in srgb,var(--surface) 85%,transparent);color:var(--muted)}
+  .old{text-decoration:line-through;color:var(--faint);font-size:12px;font-weight:500;margin-left:6px}
+  .sale{color:#ff3b30}
+  .item{cursor:default}.prod{cursor:pointer}
+  .selected{outline:2.5px solid var(--accent);outline-offset:2px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -202,7 +220,7 @@
       <div class="row" style="justify-content:space-between">
         <div><h2 style="font-size:28px">My closet</h2><p class="muted small" style="margin:4px 0 0" id="closetCount"></p></div>
         <div class="row">
-          <button class="btn ghost" id="btnSample">Load sample closet</button>
+          <button class="btn ghost" id="btnReset">Reset demo</button>
           <button class="btn" id="btnAdd">+ Add item</button>
         </div>
       </div>
@@ -214,6 +232,13 @@
   <!-- SHOP -->
   <section id="tab-shop" class="grid" hidden>
     <div class="card">
+      <p class="eyebrow" style="margin:0 0 4px">Partner stores · Baku</p><h2 style="font-size:28px">Picked for your closet</h2>
+      <p class="muted small" style="margin:6px 0 0">Each item shows how many new outfits it unlocks with what you already own. Tap one to check it.</p>
+      <div class="stores" id="storeFilter"></div>
+      <div class="outfit" id="catalog"></div>
+      <p class="muted small" style="margin:14px 0 0">Demo catalogue with synthetic products and prices.</p>
+    </div>
+    <div class="card" id="checker">
       <p class="eyebrow" style="margin:0 0 4px">In a store?</p><h2 style="font-size:28px">Shopping mode</h2>
       <p class="muted small" style="margin:6px 0 16px">Tell us what you're holding, and we'll check how many new outfits it unlocks with what you already own.</p>
       <div class="two">
@@ -232,11 +257,7 @@
         </div>
       </div>
     </div>
-    <div class="card">
-      <h3 style="font-size:20px">Partner store offers</h3>
-      <p class="muted small" style="margin:6px 0 12px">Pilot partners in Baku (demo data).</p>
-      <div class="list" id="offers"></div>
-    </div>
+
   </section>
 
   <!-- INSIGHTS -->
@@ -259,13 +280,14 @@
 <dialog id="dlg">
   <form class="dlg" method="dialog" id="addForm">
     <div class="grabber"></div><h2>Add to closet</h2>
-    <div class="row">
-      <label class="preview" id="preview" for="photo">Tap to add photo</label>
-      <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-      <div class="grid" style="flex:1">
-        <label class="f">Name<input type="text" id="fName" placeholder="e.g. White linen shirt" required></label>
-      </div>
+    <div class="photoPick" id="photoPick">
+      <label class="photoBtn primary" for="photoCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take photo</label>
+      <label class="photoBtn" for="photoLib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>Upload photo</label>
     </div>
+    <input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="photoLib" accept="image/*" hidden>
+    <div class="bigPreview" id="preview" hidden><div class="scan" id="scan" hidden>Detecting colour…</div><button type="button" id="btnRetake">Change photo</button></div>
+    <label class="f">Name<input type="text" id="fName" placeholder="e.g. White linen shirt" required></label>
     <div class="two">
       <label class="f">Type<select id="fCat"></select></label>
       <label class="f">Style<select id="fStyle"><option value="any">Any</option><option value="casual">Casual</option><option value="smart">Smart</option></select></label>
@@ -299,7 +321,7 @@
     yellow:{hex:"#f2c94c"}, blue:{hex:"#3d7be0"}, purple:{hex:"#7e5cd6"}, orange:{hex:"#e98a3c"}
   };
   const HARMONY = [["olive","beige"],["pink","grey"],["blue","beige"],["red","navy"],["green","beige"],["yellow","denim"],["purple","grey"],["orange","denim"],["olive","orange"],["blue","pink"]];
-  const KEY = "styailer.v1";
+  const KEY = "styailer.v2";
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {items:[],worn:0}; } catch { return {items:[],worn:0}; } };
   let state = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Storage full — try smaller photos"); } };
@@ -474,22 +496,25 @@
   }
   const catOptions = () => Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
   $("#fCat").innerHTML = catOptions();
+  function showPhoto(on){ $("#photoPick").hidden=on; $("#preview").hidden=!on; }
   function openAdd(){
     $("#addForm").reset(); photoData=null; fColor="black";
-    $("#preview").style.backgroundImage=""; $("#preview").textContent="Tap to add photo";
+    $("#preview").style.backgroundImage=""; showPhoto(false);
     colorPicker($("#fColors"), ()=>fColor, c=>fColor=c);
     dlg.showModal(); setTimeout(()=>$("#fName").focus(),50);
   }
   $("#btnAdd").addEventListener("click", openAdd);
-  $("#photo").addEventListener("change", e => {
-    const f=e.target.files[0]; if(!f) return;
+  $("#btnRetake").addEventListener("click", ()=>{ photoData=null; showPhoto(false); });
+  ["#photoCam","#photoLib"].forEach(id=>$(id).addEventListener("change", handlePhoto));
+  function handlePhoto(e){
+    const f=e.target.files[0]; if(!f) return; e.target.value="";
     const img=new Image(); const url=URL.createObjectURL(f);
     img.onload=()=>{
       const max=360, s=Math.min(1,max/Math.max(img.width,img.height));
       const c=document.createElement("canvas"); c.width=img.width*s; c.height=img.height*s;
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
       photoData=c.toDataURL("image/jpeg",.72); URL.revokeObjectURL(url);
-      $("#preview").style.backgroundImage=`url(${photoData})`; $("#preview").textContent="";
+      $("#preview").style.backgroundImage=`url(${photoData})`; showPhoto(true); $("#scan").hidden=false; setTimeout(()=>$("#scan").hidden=true,700);
       // guess colour from image centre
       const d=c.getContext("2d").getImageData(c.width/2-10,c.height/2-10,20,20).data; let r=0,g=0,b=0;
       for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];} const n=d.length/4;
@@ -497,7 +522,7 @@
       if(!$("#fName").value) $("#fName").value = `${fColor[0].toUpperCase()+fColor.slice(1)} ${CATS[$("#fCat").value].label.toLowerCase()}`;
     };
     img.src=url;
-  });
+  }
   function nearestColor(r,g,b){
     let best="black",bd=1e9;
     for(const [k,v] of Object.entries(COLORS)){ const h=v.hex; const R=parseInt(h.slice(1,3),16),G=parseInt(h.slice(3,5),16),B=parseInt(h.slice(5,7),16);
@@ -513,15 +538,15 @@
 
   // ---------- Sample closet ----------
   function loadSample(){
-    const S=[["White linen shirt","top","white","smart","light"],["Black tee","top","black","casual","light"],["Navy knit sweater","top","navy","any","warm"],["Olive overshirt","top","olive","casual","medium"],["Pink blouse","top","pink","smart","light"],
+    const S=[["Cream knit cardigan","top","beige","casual","warm"],["Grey hoodie","top","grey","casual","warm"],["Wide-leg jeans","bottom","denim","casual","medium"],["Navy pleated skirt","bottom","navy","smart","medium"],["White linen shirt","top","white","smart","light"],["Black tee","top","black","casual","light"],["Navy knit sweater","top","navy","any","warm"],["Olive overshirt","top","olive","casual","medium"],["Pink blouse","top","pink","smart","light"],
       ["Blue jeans","bottom","denim","casual","medium"],["Beige chinos","bottom","beige","any","medium"],["Black trousers","bottom","black","smart","medium"],["Grey wool trousers","bottom","grey","smart","warm"],
       ["Black midi dress","dress","black","smart","medium"],["Beige trench coat","outer","beige","any","medium"],["Puffer jacket","outer","black","casual","warm"],
       ["White sneakers","shoes","white","casual","medium"],["Brown loafers","shoes","brown","smart","medium"],["Black boots","shoes","black","any","warm"],["Red scarf","acc","red","any","warm"],["Beige tote bag","acc","beige","any","medium"]];
     const have=new Set(state.items.map(i=>i.name));
     S.filter(s=>!have.has(s[0])).forEach(([name,cat,color,style,warmth])=>state.items.push({id:uid(),name,cat,color,style,warmth,photo:null,wears:Math.random()<.35?Math.floor(Math.random()*6)+1:0}));
-    outfit=null; save(); toast("Sample closet loaded"); renderCloset(); renderOutfit();
+    outfit=null; save(); renderCloset(); renderOutfit();
   }
-  $("#btnSample").addEventListener("click", loadSample);
+  $("#btnReset").addEventListener("click", ()=>{ if(!confirm("Reset to the demo closet? Your added items will be removed.")) return; state={items:[],worn:0}; loadSample(); toast("Demo closet restored"); renderInsights(); });
 
   // ---------- Shopping mode ----------
   let sColor="beige";
@@ -532,9 +557,53 @@
     by("dress").forEach(d=>shoes.forEach(s=>combos.push([d,s])));
     return combos.filter(c=>colorsOk(c.map(i=>i.color)));
   }
+  const STORES=["All","28 Mall","Port Baku","Ganjlik Mall","Park Bulvar","Deniz Mall"];
+  const CATALOG=[
+    ["Oversized linen shirt","top","olive","casual","light",49,"28 Mall"],
+    ["Ribbed knit top","top","pink","smart","medium",39,"Port Baku",55],
+    ["Merino crew sweater","top","grey","any","warm",89,"Park Bulvar"],
+    ["Striped cotton tee","top","navy","casual","light",25,"Ganjlik Mall"],
+    ["Silk-feel blouse","top","white","smart","light",65,"Port Baku"],
+    ["Straight-leg jeans","bottom","denim","casual","medium",79,"28 Mall",99],
+    ["Tailored trousers","bottom","beige","smart","medium",85,"Deniz Mall"],
+    ["Cargo pants","bottom","olive","casual","medium",69,"Ganjlik Mall"],
+    ["Satin midi skirt","bottom","purple","smart","light",59,"Park Bulvar"],
+    ["Slip dress","dress","green","smart","light",95,"Port Baku"],
+    ["Knit midi dress","dress","brown","any","warm",110,"Deniz Mall",139],
+    ["Wool coat","outer","navy","smart","warm",219,"Park Bulvar"],
+    ["Denim jacket","outer","denim","casual","medium",89,"28 Mall"],
+    ["Leather sneakers","shoes","white","casual","medium",119,"Ganjlik Mall",139],
+    ["Ankle boots","shoes","brown","any","warm",149,"Deniz Mall"],
+    ["Ballet flats","shoes","black","smart","light",79,"Port Baku"],
+    ["Crossbody bag","acc","red","any","medium",65,"28 Mall"],
+    ["Wool scarf","acc","grey","any","warm",35,"Park Bulvar"]
+  ].map(([name,cat,color,style,warmth,price,store,old],i)=>({id:"p"+i,name,cat,color,style,warmth,price,store,old}));
+  let storeSel="All", picked=null;
+  function gainFor(p){
+    if(["outer","acc"].includes(p.cat)) return {n:state.items.filter(i=>["top","bottom","dress"].includes(i.cat)&&colorsOk([i.color,p.color])).length, unit:"matches"};
+    return {n:countOutfits([...state.items,p]).length-countOutfits(state.items).length, unit:"outfits"};
+  }
+  function renderCatalog(){
+    $("#storeFilter").innerHTML = STORES.map(s=>`<button class="chip" data-store="${s}" aria-pressed="${s===storeSel}">${s}</button>`).join("");
+    const list = CATALOG.filter(p=>storeSel==="All"||p.store===storeSel).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n);
+    $("#catalog").innerHTML = list.map(({p,g})=>{
+      const hex=COLORS[p.color].hex;
+      return `<div class="item prod ${picked===p.id?"selected":""}" data-prod="${p.id}">
+        <div class="thumb" style="background:color-mix(in srgb, ${hex} ${lum(hex)>.8?"6%":"16%"}, var(--surface2))"><span class="tag">${p.store}</span><span class="gain ${g.n<2?"low":""}">+${g.n} ${g.unit}</span>${garment(p.cat,hex)}</div>
+        <div class="meta"><b>${esc(p.name)}</b><span>${CATS[p.cat].label} · ${p.color[0].toUpperCase()+p.color.slice(1)}</span>
+        <div class="row"><span class="price ${p.old?"sale":""}">${p.price} AZN</span>${p.old?`<span class="old">${p.old} AZN</span>`:""}</div></div></div>`;
+    }).join("");
+  }
+  $("#storeFilter").addEventListener("click",e=>{const b=e.target.closest("[data-store]"); if(!b) return; storeSel=b.dataset.store; renderCatalog();});
+  $("#catalog").addEventListener("click",e=>{
+    const c=e.target.closest("[data-prod]"); if(!c) return; const p=CATALOG.find(x=>x.id===c.dataset.prod); picked=p.id;
+    $("#sCat").value=p.cat; $("#sStyle").value=p.style; $("#sWarm").value=p.warmth; sColor=p.color;
+    colorPicker($("#sColors"), ()=>sColor, c=>{sColor=c; calcShop();}); calcShop(); renderCatalog();
+    $("#checker").scrollIntoView({behavior:"smooth",block:"start"});
+  });
   function renderShop(){
     colorPicker($("#sColors"), ()=>sColor, c=>{sColor=c; calcShop();});
-    calcShop(); renderOffers();
+    calcShop(); renderCatalog();
   }
   function calcShop(){
     const cand={id:"cand",name:"New item",cat:$("#sCat").value,color:sColor,style:$("#sStyle").value,warmth:$("#sWarm").value};
@@ -555,10 +624,7 @@
     $("#sRing").style.strokeDashoffset = 326.7*(1-pct);
   }
   ["#sCat","#sStyle","#sWarm"].forEach(s=>$(s).addEventListener("change",calcShop));
-  function renderOffers(){
-    const O=[["28 Mall · Denim corner","-15% on jeans with code STYAILER15","#4a6fa5"],["Port Baku · Basics store","Free alterations on trousers","#d9c3a0"],["Ganjlik Mall · Shoe shop","-10% on sneakers this week","#f3f1ec"]];
-    $("#offers").innerHTML = O.map(([s,o,c])=>`<div class="li"><span class="dot" style="background:${c}"></span><div><b>${s}</b><br><span class="muted small">${o}</span></div></div>`).join("");
-  }
+
 
   // ---------- Insights ----------
   function renderInsights(){
@@ -579,6 +645,7 @@
   $("#btnSwap").innerHTML = I.swap+"Swap outfit"; $("#btnWear").innerHTML = I.check+"I'm wearing this"; $("#btnAdd").innerHTML = I.plus+"Add item";
   $("#wicon").innerHTML = I.sun;
   document.querySelectorAll("[data-icon]").forEach(e=>e.innerHTML=I[e.dataset.icon]);
+  if(!localStorage.getItem(KEY)){ loadSample(); state.worn=9; save(); }
   renderOutfit(); getWeather();
 })();
 </script>
