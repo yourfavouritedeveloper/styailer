@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Styailer — Your closet, finally working for you</title>
+<meta name="description" content="Styailer is an AI-style wardrobe assistant for Baku: digitize your closet, get a daily outfit, and shop smarter.">
+<meta name="theme-color" content="#2a158d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --c1:#98acff; --c2:#5947e8; --c3:#2a158d; --c4:#0a0629;
+    --ink:#f4f3ff; --muted:#b9b6e6; --line:rgba(255,255,255,.14);
+    --card:rgba(10,6,41,.45); --card2:rgba(255,255,255,.07);
+    --accent:#8f7bff; --ok:#7ee0b5; --warn:#ffc26b;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--c4)}
+  html,body{margin:0;min-height:100vh}
+  body{
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,var(--c1) 0%,var(--c2) 28%,var(--c3) 62%,var(--c4) 100%) fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;letter-spacing:.2px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 18px 110px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{font-family:Inter;font-weight:800;letter-spacing:2px;font-size:20px}
+  .brand small{display:block;font-weight:500;letter-spacing:0;font-size:12px;color:var(--muted)}
+  nav.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:999px;backdrop-filter:blur(10px)}
+  nav.tabs button{background:none;border:0;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
+  nav.tabs button[aria-selected="true"]{background:#fff;color:var(--c3)}
+  @media (max-width:720px){
+    nav.tabs{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;z-index:20}
+    nav.tabs button{flex:1;padding:10px 4px;font-size:13px}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(12px)}
+  .grid{display:grid;gap:14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;background:#fff;color:var(--c3)}
+  .btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:rgba(255,90,120,.18);color:#ffc7d2;border:1px solid rgba(255,90,120,.35)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  label.f{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+  input[type=text],input[type=number],select{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;width:100%}
+  select option{color:#111}
+  input:focus,select:focus{border-color:var(--c1)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--card2);padding:7px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+  .chip[aria-pressed="true"]{background:#fff;color:var(--c3);border-color:#fff}
+  .hero h1{font-size:clamp(30px,5vw,44px);line-height:1.05}
+  .weather{display:flex;align-items:center;gap:14px}
+  .temp{font-family:"DM Serif Display";font-size:44px;line-height:1}
+  .outfit{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:14px}
+  .item{background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+  .thumb{aspect-ratio:1/1;display:grid;place-items:center;background:#1a1450;position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .swatch{width:58%;aspect-ratio:1;border-radius:22%;box-shadow:inset 0 -10px 24px rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.3);display:grid;place-items:center;font-size:34px}
+  .item .meta{padding:9px 11px}
+  .item .meta b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .meta span{font-size:12px;color:var(--muted)}
+  .item .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(10,6,41,.7);color:#fff;font-size:15px;line-height:1}
+  .tag{position:absolute;top:8px;left:8px;background:rgba(10,6,41,.75);font-size:11px;padding:3px 8px;border-radius:999px}
+  .empty{text-align:center;padding:34px 16px}
+  .stat{font-family:"DM Serif Display";font-size:38px;line-height:1}
+  .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--accent))}
+  .verdict{font-family:"DM Serif Display";font-size:56px;line-height:1}
+  dialog{border:0;border-radius:22px;padding:0;background:#1b1360;color:var(--ink);width:min(520px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  dialog::backdrop{background:rgba(5,3,20,.6);backdrop-filter:blur(3px)}
+  .dlg{padding:22px;display:grid;gap:14px}
+  .colors{display:flex;gap:7px;flex-wrap:wrap}
+  .colors button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .colors button[aria-pressed="true"]{border-color:#fff;transform:scale(1.12)}
+  .preview{width:86px;height:86px;border-radius:14px;background:#2a1f7a center/cover;border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center}
+  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#fff;color:var(--c3);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:720px){.two{grid-template-columns:1fr}}
+  .list{display:grid;gap:8px}
+  .li{display:flex;align-items:center;gap:10px;font-size:14px}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+  footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">STYAILER<small>Your closet, finally working for you</small></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="today" aria-selected="true">Today</button>
+      <button role="tab" data-tab="closet" aria-selected="false">Closet</button>
+      <button role="tab" data-tab="shop" aria-selected="false">Shop</button>
+      <button role="tab" data-tab="insights" aria-selected="false">Insights</button>
+    </nav>
+  </header>
+
+  <!-- TODAY -->
+  <section id="tab-today" class="grid">
+    <div class="card hero">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <p class="muted small" id="greet" style="margin:0 0 6px">Good morning</p>
+          <h1>Your outfit for today</h1>
+        </div>
+        <div class="weather">
+          <div class="temp" id="temp">--°</div>
+          <div class="small"><b>Baku</b><br><span class="muted" id="wdesc">Loading weather…</span></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <span class="muted small">Plans today:</span>
+        <div class="chips" id="occasions">
+          <button class="chip" data-occ="casual" aria-pressed="true">Casual</button>
+          <button class="chip" data-occ="work" aria-pressed="false">Uni / Work</button>
+          <button class="chip" data-occ="event" aria-pressed="false">Event</button>
+        </div>
+        <label class="small muted row" style="gap:6px;margin-left:auto">Temp °C
+          <input type="number" id="tempInput" style="width:80px" aria-label="Temperature override">
+        </label>
+      </div>
+      <div id="outfitBox"></div>
+      <div class="row" style="margin-top:16px" id="outfitActions">
+        <button class="btn" id="btnSwap">↻ Swap outfit</button>
+        <button class="btn ghost" id="btnWear">✓ I'm wearing this</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSET -->
+  <section id="tab-closet" class="grid" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2>My closet</h2><p class="muted small" style="margin:4px 0 0" id="closetCount"></p></div>
+        <div class="row">
+          <button class="btn ghost" id="btnSample">Load sample closet</button>
+          <button class="btn" id="btnAdd">+ Add item</button>
+        </div>
+      </div>
+      <div class="chips" id="catFilter" style="margin-top:14px"></div>
+      <div class="outfit" id="closetGrid"></div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="tab-shop" class="grid" hidden>
+    <div class="card">
+      <h2>Shopping mode</h2>
+      <p class="muted small" style="margin:6px 0 16px">In a store? Tell us what you're holding. We'll check how many new outfits it unlocks with what you already own.</p>
+      <div class="two">
+        <div class="grid">
+          <label class="f">Item type<select id="sCat"></select></label>
+          <label class="f">Style<select id="sStyle"><option value="any">Any</option><option value="casual">Casual</option><option value="smart">Smart</option></select></label>
+          <label class="f">Warmth<select id="sWarm"><option value="light">Light</option><option value="medium" selected>Medium</option><option value="warm">Warm</option></select></label>
+          <div class="f"><span class="small muted">Colour</span><div class="colors" id="sColors"></div></div>
+        </div>
+        <div class="card" style="background:var(--card2);text-align:center;display:grid;place-items:center;min-height:220px">
+          <div>
+            <div class="verdict" id="sNum">0</div>
+            <p style="margin:6px 0 4px;font-weight:600" id="sTitle">new outfits</p>
+            <p class="muted small" id="sNote" style="margin:0"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px">Partner store offers</h3>
+      <p class="muted small" style="margin:6px 0 12px">Pilot partners in Baku (demo data).</p>
+      <div class="list" id="offers"></div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="tab-insights" class="grid" hidden>
+    <div class="two">
+      <div class="card"><p class="muted small" style="margin:0 0 8px">Never worn</p><div class="stat" id="iNever">0</div><p class="muted small" id="iNeverPct"></p></div>
+      <div class="card"><p class="muted small" style="margin:0 0 8px">Outfits worn with Styailer</p><div class="stat" id="iWorn">0</div><p class="muted small">Tap "I'm wearing this" on the Today tab.</p></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3 style="font-size:20px;margin-bottom:12px">Your colours</h3><div class="list" id="iColors"></div></div>
+      <div class="card"><h3 style="font-size:20px;margin-bottom:12px">Waiting to be worn</h3><div class="list" id="iIdle"></div></div>
+    </div>
+    <div class="card"><h3 style="font-size:20px;margin-bottom:12px">Most worn</h3><div class="list" id="iTop"></div></div>
+  </section>
+
+  <footer>Styailer MVP · Made for young people in Baku · Data stays on your device</footer>
+</div>
+
+<!-- ADD ITEM DIALOG -->
+<dialog id="dlg">
+  <form class="dlg" method="dialog" id="addForm">
+    <h2>Add to closet</h2>
+    <div class="row">
+      <label class="preview" id="preview" for="photo">Tap to add photo</label>
+      <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+      <div class="grid" style="flex:1">
+        <label class="f">Name<input type="text" id="fName" placeholder="e.g. White linen shirt" required></label>
+      </div>
+    </div>
+    <div class="two">
+      <label class="f">Type<select id="fCat"></select></label>
+      <label class="f">Style<select id="fStyle"><option value="any">Any</option><option value="casual">Casual</option><option value="smart">Smart</option></select></label>
+    </div>
+    <label class="f">Warmth<select id="fWarm"><option value="light">Light (summer)</option><option value="medium" selected>Medium</option><option value="warm">Warm (winter)</option></select></label>
+    <div class="f"><span class="small muted">Colour</span><div class="colors" id="fColors"></div></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn" id="btnSave" value="save">Save item</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ---------- Data ----------
+  const CATS = {
+    top:{label:"Top",icon:"👕"}, bottom:{label:"Bottom",icon:"👖"}, dress:{label:"Dress",icon:"👗"},
+    outer:{label:"Outerwear",icon:"🧥"}, shoes:{label:"Shoes",icon:"👟"}, acc:{label:"Accessory",icon:"👜"}
+  };
+  const COLORS = {
+    black:{hex:"#1d1d22",n:1}, white:{hex:"#f3f1ec",n:1}, grey:{hex:"#8d8f99",n:1}, navy:{hex:"#1f2a5c",n:1},
+    beige:{hex:"#d9c3a0",n:1}, denim:{hex:"#4a6fa5",n:1}, brown:{hex:"#7a5134",n:1},
+    red:{hex:"#c7333f"}, pink:{hex:"#f0a3c0"}, green:{hex:"#3c8c5a"}, olive:{hex:"#6f7340"},
+    yellow:{hex:"#f2c94c"}, blue:{hex:"#3d7be0"}, purple:{hex:"#7e5cd6"}, orange:{hex:"#e98a3c"}
+  };
+  const HARMONY = [["olive","beige"],["pink","grey"],["blue","beige"],["red","navy"],["green","beige"],["yellow","denim"],["purple","grey"],["orange","denim"],["olive","orange"],["blue","pink"]];
+  const KEY = "styailer.v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {items:[],worn:0}; } catch { return {items:[],worn:0}; } };
+  let state = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Storage full — try smaller photos"); } };
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  function showTab(name){
+    document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name));
+    ["today","closet","shop","insights"].forEach(t => $("#tab-"+t).hidden = t!==name);
+    if(name==="today") renderOutfit(); if(name==="closet") renderCloset();
+    if(name==="shop") renderShop(); if(name==="insights") renderInsights();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  // ---------- Item rendering ----------
+  function thumb(it){
+    return it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}">`
+      : `<div class="swatch" style="background:${COLORS[it.color]?.hex||"#555"}">${CATS[it.cat].icon}</div>`;
+  }
+  function card(it, opts={}){
+    return `<div class="item">
+      <div class="thumb">${thumb(it)}${opts.tag?`<span class="tag">${opts.tag}</span>`:""}</div>
+      ${opts.del?`<button class="x" data-del="${it.id}" aria-label="Remove ${esc(it.name)}">×</button>`:""}
+      <div class="meta"><b>${esc(it.name)}</b><span>${CATS[it.cat].label} · ${it.color} · worn ${it.wears||0}×</span></div>
+    </div>`;
+  }
+
+  // ---------- Weather ----------
+  let weather = {temp:null, desc:""};
+  const WMO = c => c===0?"Clear sky":c<=3?"Partly cloudy":c<=48?"Foggy":c<=67?"Rainy":c<=77?"Snow":c<=82?"Showers":"Stormy";
+  async function getWeather(){
+    try{
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=40.4093&longitude=49.8671&current=temperature_2m,weather_code,wind_speed_10m");
+      const j = await r.json();
+      weather.temp = Math.round(j.current.temperature_2m);
+      weather.desc = `${WMO(j.current.weather_code)} · wind ${Math.round(j.current.wind_speed_10m)} km/h`;
+      weather.rain = j.current.weather_code>=51;
+    }catch{ weather.temp = 18; weather.desc = "Offline — using 18°C"; }
+    $("#tempInput").placeholder = weather.temp;
+    renderWeather(); renderOutfit();
+  }
+  const curTemp = () => { const v=$("#tempInput").value; return v!=="" ? Number(v) : (weather.temp ?? 18); };
+  function renderWeather(){ $("#temp").textContent = curTemp()+"°"; $("#wdesc").textContent = weather.desc || "—"; }
+  $("#tempInput").addEventListener("input", () => { renderWeather(); generate(); renderOutfit(); });
+
+  // ---------- Outfit engine ----------
+  let occasion = "casual", outfit = null;
+  document.querySelectorAll("#occasions .chip").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("#occasions .chip").forEach(x => x.setAttribute("aria-pressed", x===c));
+    occasion = c.dataset.occ; generate(); renderOutfit();
+  }));
+
+  const isNeutral = c => !!COLORS[c]?.n;
+  function colorsOk(list){
+    const acc = [...new Set(list.filter(c => !isNeutral(c)))];
+    if(acc.length<=1) return true;
+    if(acc.length===2) return HARMONY.some(([a,b]) => acc.includes(a)&&acc.includes(b));
+    return false;
+  }
+  const warmFit = (it,t) => t>=24 ? it.warmth!=="warm" : t<=10 ? it.warmth!=="light" : true;
+  const styleFit = it => it.style==="any" || (occasion==="casual" ? it.style==="casual" : it.style==="smart");
+  const weight = it => 1/(1+(it.wears||0)) + (it.wears?0:0.6); // prefer things you rarely wear
+
+  function pick(arr){
+    if(!arr.length) return null;
+    const total = arr.reduce((s,i)=>s+weight(i),0); let r=Math.random()*total;
+    for(const i of arr){ r-=weight(i); if(r<=0) return i; } return arr[arr.length-1];
+  }
+  function pool(cat,t){ const all=state.items.filter(i=>i.cat===cat); let p=all.filter(i=>warmFit(i,t)&&styleFit(i)); if(!p.length) p=all.filter(i=>warmFit(i,t)); return p.length?p:all; }
+
+  function generate(){
+    const t = curTemp(), items = state.items;
+    if(!items.length){ outfit=null; return; }
+    let best=null;
+    for(let k=0;k<40;k++){
+      const useDress = pool("dress",t).length && (occasion==="event"?Math.random()<.7:Math.random()<.3);
+      const parts = [];
+      if(useDress){ parts.push(pick(pool("dress",t))); }
+      else { parts.push(pick(pool("top",t))); parts.push(pick(pool("bottom",t))); }
+      parts.push(pick(pool("shoes",t)));
+      if(t<17 || weather.rain) parts.push(pick(pool("outer",t)));
+      if(occasion!=="work" && Math.random()<.5) parts.push(pick(pool("acc",t)));
+      const p = parts.filter(Boolean);
+      if(!p.length) continue;
+      const score = (colorsOk(p.map(i=>i.color))?10:0) + p.reduce((s,i)=>s+weight(i),0) + Math.random();
+      if(!best || score>best.score) best={items:p,score};
+    }
+    outfit = best ? best.items : null;
+  }
+
+  function renderOutfit(){
+    renderWeather();
+    const box=$("#outfitBox");
+    if(!state.items.length){
+      $("#outfitActions").hidden = true;
+      box.innerHTML = `<div class="empty"><p style="font-size:42px;margin:0">🪞</p><h3 style="font-size:22px;margin:6px 0">Your closet is empty</h3>
+        <p class="muted small">Add a few items, or load a sample closet to try Styailer.</p>
+        <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-go="sample">Load sample closet</button><button class="btn ghost" data-go="add">+ Add item</button></div></div>`;
+      return;
+    }
+    if(!outfit) generate();
+    $("#outfitActions").hidden = !outfit;
+    if(!outfit){ box.innerHTML=`<p class="muted">Add tops, bottoms and shoes to get outfits.</p>`; return; }
+    const t=curTemp();
+    const tip = t<=10?"It's cold — layer up.":t>=26?"Hot day — light fabrics.":weather.rain?"Rain expected — outerwear added.":"Comfortable weather today.";
+    const missing = [];
+    if(!state.items.some(i=>i.cat==="shoes")) missing.push("shoes");
+    if(!state.items.some(i=>i.cat==="bottom") && !state.items.some(i=>i.cat==="dress")) missing.push("bottoms");
+    box.innerHTML = `<p class="muted small" style="margin:14px 0 0">${tip} ${missing.length?`Add ${missing.join(" & ")} for complete outfits.`:""}</p>
+      <div class="outfit">${outfit.map(i=>card(i,{tag:CATS[i.cat].label})).join("")}</div>`;
+  }
+  $("#btnSwap").addEventListener("click", () => { generate(); renderOutfit(); });
+  $("#btnWear").addEventListener("click", () => {
+    if(!outfit) return; const today=new Date().toISOString().slice(0,10);
+    outfit.forEach(o => { const it=state.items.find(i=>i.id===o.id); if(it){ it.wears=(it.wears||0)+1; it.last=today; } });
+    state.worn=(state.worn||0)+1; save(); toast("Nice! Logged today's outfit ✓"); renderOutfit();
+  });
+  document.addEventListener("click", e => {
+    const g=e.target.closest("[data-go]"); if(!g) return;
+    if(g.dataset.go==="sample") loadSample(); else openAdd();
+  });
+
+  // ---------- Closet ----------
+  let catFilter="all";
+  function renderCloset(){
+    const cats=["all",...Object.keys(CATS)];
+    $("#catFilter").innerHTML = cats.map(c=>{
+      const n = c==="all"?state.items.length:state.items.filter(i=>i.cat===c).length;
+      return `<button class="chip" data-cat="${c}" aria-pressed="${c===catFilter}">${c==="all"?"All":CATS[c].label} ${n}</button>`;
+    }).join("");
+    const list = state.items.filter(i=>catFilter==="all"||i.cat===catFilter);
+    $("#closetCount").textContent = `${state.items.length} item${state.items.length===1?"":"s"} · ${state.items.filter(i=>!i.wears).length} not worn yet`;
+    $("#closetGrid").innerHTML = list.length ? list.map(i=>card(i,{del:true})).join("")
+      : `<div class="empty" style="grid-column:1/-1"><p class="muted">Nothing here yet.</p><button class="btn" data-go="add">+ Add item</button></div>`;
+  }
+  $("#catFilter").addEventListener("click", e => { const b=e.target.closest("[data-cat]"); if(!b) return; catFilter=b.dataset.cat; renderCloset(); });
+  $("#closetGrid").addEventListener("click", e => {
+    const b=e.target.closest("[data-del]"); if(!b) return;
+    const it=state.items.find(i=>i.id===b.dataset.del);
+    if(it && confirmDel(it)){ state.items=state.items.filter(i=>i!==it); outfit=null; save(); renderCloset(); toast("Removed"); }
+  });
+  function confirmDel(it){ return window.confirm(`Remove "${it.name}" from your closet?`); }
+
+  // ---------- Add dialog ----------
+  const dlg=$("#dlg"); let fColor="black", photoData=null;
+  function colorPicker(el, get, set){
+    el.innerHTML = Object.entries(COLORS).map(([k,v])=>`<button type="button" title="${k}" aria-label="${k}" data-c="${k}" style="background:${v.hex}" aria-pressed="${k===get()}"></button>`).join("");
+    el.onclick = e => { const b=e.target.closest("[data-c]"); if(!b) return; set(b.dataset.c); el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
+  }
+  const catOptions = () => Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.label}</option>`).join("");
+  $("#fCat").innerHTML = catOptions();
+  function openAdd(){
+    $("#addForm").reset(); photoData=null; fColor="black";
+    $("#preview").style.backgroundImage=""; $("#preview").textContent="Tap to add photo";
+    colorPicker($("#fColors"), ()=>fColor, c=>fColor=c);
+    dlg.showModal(); setTimeout(()=>$("#fName").focus(),50);
+  }
+  $("#btnAdd").addEventListener("click", openAdd);
+  $("#photo").addEventListener("change", e => {
+    const f=e.target.files[0]; if(!f) return;
+    const img=new Image(); const url=URL.createObjectURL(f);
+    img.onload=()=>{
+      const max=360, s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas"); c.width=img.width*s; c.height=img.height*s;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      photoData=c.toDataURL("image/jpeg",.72); URL.revokeObjectURL(url);
+      $("#preview").style.backgroundImage=`url(${photoData})`; $("#preview").textContent="";
+      // guess colour from image centre
+      const d=c.getContext("2d").getImageData(c.width/2-10,c.height/2-10,20,20).data; let r=0,g=0,b=0;
+      for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];} const n=d.length/4;
+      fColor=nearestColor(r/n,g/n,b/n); colorPicker($("#fColors"), ()=>fColor, c=>fColor=c);
+      if(!$("#fName").value) $("#fName").value = `${fColor[0].toUpperCase()+fColor.slice(1)} ${CATS[$("#fCat").value].label.toLowerCase()}`;
+    };
+    img.src=url;
+  });
+  function nearestColor(r,g,b){
+    let best="black",bd=1e9;
+    for(const [k,v] of Object.entries(COLORS)){ const h=v.hex; const R=parseInt(h.slice(1,3),16),G=parseInt(h.slice(3,5),16),B=parseInt(h.slice(5,7),16);
+      const d=(R-r)**2+(G-g)**2+(B-b)**2; if(d<bd){bd=d;best=k;} }
+    return best;
+  }
+  $("#addForm").addEventListener("submit", e => {
+    if(e.submitter?.value!=="save") return;
+    const name=$("#fName").value.trim(); if(!name){ e.preventDefault(); return; }
+    state.items.unshift({id:uid(),name,cat:$("#fCat").value,style:$("#fStyle").value,warmth:$("#fWarm").value,color:fColor,photo:photoData,wears:0});
+    outfit=null; save(); renderCloset(); toast("Added to your closet");
+  });
+
+  // ---------- Sample closet ----------
+  function loadSample(){
+    const S=[["White linen shirt","top","white","smart","light"],["Black tee","top","black","casual","light"],["Navy knit sweater","top","navy","any","warm"],["Olive overshirt","top","olive","casual","medium"],["Pink blouse","top","pink","smart","light"],
+      ["Blue jeans","bottom","denim","casual","medium"],["Beige chinos","bottom","beige","any","medium"],["Black trousers","bottom","black","smart","medium"],["Grey wool trousers","bottom","grey","smart","warm"],
+      ["Black midi dress","dress","black","smart","medium"],["Beige trench coat","outer","beige","any","medium"],["Puffer jacket","outer","black","casual","warm"],
+      ["White sneakers","shoes","white","casual","medium"],["Brown loafers","shoes","brown","smart","medium"],["Black boots","shoes","black","any","warm"],["Red scarf","acc","red","any","warm"],["Beige tote bag","acc","beige","any","medium"]];
+    const have=new Set(state.items.map(i=>i.name));
+    S.filter(s=>!have.has(s[0])).forEach(([name,cat,color,style,warmth])=>state.items.push({id:uid(),name,cat,color,style,warmth,photo:null,wears:Math.random()<.35?Math.floor(Math.random()*6)+1:0}));
+    outfit=null; save(); toast("Sample closet loaded"); renderCloset(); renderOutfit();
+  }
+  $("#btnSample").addEventListener("click", loadSample);
+
+  // ---------- Shopping mode ----------
+  let sColor="beige";
+  $("#sCat").innerHTML = catOptions(); $("#sCat").value="top";
+  function countOutfits(items){
+    const by=c=>items.filter(i=>i.cat===c); const shoes=by("shoes"); let combos=[];
+    by("top").forEach(t=>by("bottom").forEach(b=>shoes.forEach(s=>combos.push([t,b,s]))));
+    by("dress").forEach(d=>shoes.forEach(s=>combos.push([d,s])));
+    return combos.filter(c=>colorsOk(c.map(i=>i.color)));
+  }
+  function renderShop(){
+    colorPicker($("#sColors"), ()=>sColor, c=>{sColor=c; calcShop();});
+    calcShop(); renderOffers();
+  }
+  function calcShop(){
+    const cand={id:"cand",name:"New item",cat:$("#sCat").value,color:sColor,style:$("#sStyle").value,warmth:$("#sWarm").value};
+    const before=countOutfits(state.items).length, after=countOutfits([...state.items,cand]);
+    const gain=after.length-before;
+    const same=state.items.filter(i=>i.cat===cand.cat&&i.color===cand.color).length;
+    $("#sNum").textContent = state.items.length? gain : "–";
+    $("#sTitle").textContent = gain===1?"new outfit":"new outfits";
+    let note;
+    if(!state.items.length) note="Add your closet first so we can compare.";
+    else if(["outer","acc"].includes(cand.cat)) { $("#sNum").textContent="+"; $("#sTitle").textContent="layering piece"; note=`It would go with ${state.items.filter(i=>["top","bottom","dress"].includes(i.cat)&&colorsOk([i.color,cand.color])).length} of your clothes.`; }
+    else if(same) note=`Careful: you already own ${same} ${cand.color} ${CATS[cand.cat].label.toLowerCase()}${same>1?"s":""}.`;
+    else if(gain>=6) note="Great buy — it fits a lot of what you own.";
+    else if(gain>=2) note="Decent buy — a few new combinations.";
+    else note="Think twice — it barely matches your closet.";
+    $("#sNote").textContent=note;
+  }
+  ["#sCat","#sStyle","#sWarm"].forEach(s=>$(s).addEventListener("change",calcShop));
+  function renderOffers(){
+    const O=[["28 Mall · Denim corner","-15% on jeans with code STYAILER15","#4a6fa5"],["Port Baku · Basics store","Free alterations on trousers","#d9c3a0"],["Ganjlik Mall · Shoe shop","-10% on sneakers this week","#f3f1ec"]];
+    $("#offers").innerHTML = O.map(([s,o,c])=>`<div class="li"><span class="dot" style="background:${c}"></span><div><b>${s}</b><br><span class="muted small">${o}</span></div></div>`).join("");
+  }
+
+  // ---------- Insights ----------
+  function renderInsights(){
+    const it=state.items, never=it.filter(i=>!i.wears);
+    $("#iNever").textContent=never.length;
+    $("#iNeverPct").textContent = it.length?`${Math.round(never.length/it.length*100)}% of your closet hasn't been worn yet`:"Add items to see insights";
+    $("#iWorn").textContent=state.worn||0;
+    const cc={}; it.forEach(i=>cc[i.color]=(cc[i.color]||0)+1);
+    const max=Math.max(1,...Object.values(cc));
+    $("#iColors").innerHTML = Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,n])=>`<div class="li"><span class="dot" style="background:${COLORS[c].hex}"></span><span style="width:60px">${c}</span><div class="bar" style="flex:1"><i style="width:${n/max*100}%"></i></div><span class="muted small">${n}</span></div>`).join("") || `<p class="muted small">No items yet.</p>`;
+    $("#iIdle").innerHTML = never.slice(0,6).map(i=>`<div class="li"><span class="dot" style="background:${COLORS[i.color].hex}"></span>${esc(i.name)}</div>`).join("") || `<p class="muted small">Everything's been worn. Nice!</p>`;
+    $("#iTop").innerHTML = [...it].filter(i=>i.wears).sort((a,b)=>b.wears-a.wears).slice(0,5).map(i=>`<div class="li"><span class="dot" style="background:${COLORS[i.color].hex}"></span><span style="flex:1">${esc(i.name)}</span><span class="muted small">${i.wears}×</span></div>`).join("") || `<p class="muted small">Wear an outfit to start tracking.</p>`;
+  }
+
+  // ---------- Init ----------
+  const h=new Date().getHours();
+  $("#greet").textContent = h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+  renderOutfit(); getWeather();
+})();
+</script>
+</body>
+</html>
