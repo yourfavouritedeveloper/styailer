@@ -264,6 +264,52 @@
   .piece span{display:block;font-size:11.5px;line-height:1.25;margin-top:6px;color:var(--ink);font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .plus{align-self:center;color:var(--muted);font-weight:600;flex:none;margin-top:-20px}
   .moreBtn{width:100%;margin-top:4px}
+
+  button.me{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer}
+  .accHead{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+  .avatar.big{width:64px;height:64px}
+  .accHead b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .accHead small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+  .premium{border-radius:22px;padding:18px;background:linear-gradient(135deg,var(--accent),#8b7cf6);color:#fff;margin-bottom:14px}
+  .premium small{display:block;font-size:12.5px;opacity:.85;font-weight:600}
+  .premium b{display:block;font-size:20px;margin-top:4px}
+  .premium p{font-size:13px;opacity:.9;margin-top:6px}
+  .premium button{margin-top:14px;background:#fff;color:var(--accent);border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px}
+  .premium.on{background:var(--tile);color:var(--ink)}
+  .premium.on small,.premium.on p{color:var(--muted);opacity:1}
+  .premium.on button{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .stats.three{grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stats.three .stat{padding:14px}
+  .stats.three .stat b{font-size:22px}
+  .list{background:var(--tile);border-radius:18px;padding:0 14px}
+  .li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;font-size:15px;text-align:left;background:none}
+  .li:last-child{border-bottom:0}
+  .li > span{font-weight:500}
+  .li b{font-weight:600;color:var(--muted)}
+  .li.col{flex-direction:column;align-items:flex-start}
+  .li input{max-width:55%;text-align:right;padding:8px 10px;font-size:15px;background:#fff}
+  .li .chev{color:var(--muted);font-size:20px}
+  .li.danger > span:first-child{color:var(--sale)}
+  .seg.small{width:100%}
+  .switch{width:50px;height:30px;border-radius:999px;background:var(--tile2);position:relative;flex:none;transition:background .2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+  .switch[aria-checked="true"]{background:var(--accent)}
+  .switch[aria-checked="true"]::after{transform:translateX(20px)}
+
+  .seg.small{background:var(--tile2);backdrop-filter:none;margin-top:10px}
+  .seg.small button{color:var(--ink)}
+  .seg.small button[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .proTag{display:inline-block;vertical-align:middle;font-size:10.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:2px 7px;margin-left:4px;letter-spacing:.02em}
+  .li.acc{justify-content:flex-start}
+  .li.acc .avatar{width:40px;height:40px}
+  .accT{flex:1;min-width:0}
+  .accT b{display:block;color:var(--ink);font-size:15px}
+  .accT small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .li .cur{font-size:12px;font-weight:700;color:var(--accent);background:var(--accentSoft);border-radius:999px;padding:4px 9px}
+  .lock{background:var(--accentSoft);border-radius:18px;padding:16px;margin-top:12px}
+  .lock b{display:block;font-size:15px;color:var(--ink)}
+  .lock p{font-size:13px;color:var(--muted);margin:4px 0 12px}
+  .lock .btn{width:100%}
 </style>
 </head>
 <body>
@@ -272,7 +318,7 @@
   <!-- ===== TODAY ===== -->
   <section id="tab-today">
     <div class="topbar">
-      <div class="me"><img class="avatar" id="avatar" alt=""><div><small id="greet">Good morning</small><b>Your wardrobe</b></div></div>
+      <button class="me" id="openAccount" aria-label="Open account" style="text-align:left"><img class="avatar" id="avatar" alt=""><div><small id="greet">Good morning</small><b id="meName">Your wardrobe</b></div></button>
       <button class="iconBtn" aria-label="Notifications" data-go="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="badge"></span></button>
     </div>
 
@@ -345,6 +391,44 @@
     <div class="wearing" id="wearing"></div>
     <div class="actions"><button class="btn" id="fitWear"></button></div>
     <div id="fitPickers"></div>
+  </section>
+
+  <!-- ===== ACCOUNT ===== -->
+  <section id="tab-account" hidden>
+    <div class="topbar"><div class="tbLeft"><button class="iconBtn" id="accBack" aria-label="Back"></button><h1 class="pageTitle" style="margin:0">Account</h1></div></div>
+    <div class="accHead">
+      <img class="avatar big" id="accAvatar" alt="">
+      <div style="min-width:0"><b id="accName"></b><small id="accMeta"></small></div>
+    </div>
+    <div class="premium" id="accPlan"></div>
+    <div class="sec" style="margin-top:6px"><div class="secHead"><h2>Switch account</h2></div><div class="list" id="accList"></div></div>
+    <div class="stats three">
+      <div class="stat"><small>Items</small><b id="aItems">0</b></div>
+      <div class="stat"><small>Outfits logged</small><b id="aWorn">0</b></div>
+      <div class="stat"><small>Never worn</small><b id="aNever">0</b></div>
+    </div>
+    <div class="sec"><div class="secHead"><h2>Profile</h2></div>
+      <div class="list">
+        <label class="li"><span>Name</span><input type="text" id="accNameIn" maxlength="30" placeholder="Your name"></label>
+        <div class="li"><span>City</span><b>Baku</b></div>
+        <div class="li col"><span>Style</span><div class="seg small" id="accStyle"></div></div>
+        <div class="li col"><span>Language</span><div class="seg small" id="accLang"></div></div>
+      </div>
+    </div>
+    <div class="sec"><div class="secHead"><h2>Settings</h2></div>
+      <div class="list">
+        <div class="li"><span>Morning outfit reminder</span><button class="switch" id="swMorning" role="switch"></button></div>
+        <div class="li"><span>Store offers near me</span><button class="switch" id="swOffers" role="switch"></button></div>
+        <div class="li"><span>Temperature</span><b>°C</b></div>
+      </div>
+    </div>
+    <div class="sec"><div class="secHead"><h2>Data</h2></div>
+      <div class="list">
+        <button class="li" id="accReset"><span>Reset demo closet</span><span class="chev">›</span></button>
+        <button class="li danger" id="accClear"><span>Delete all my data</span><span class="chev">›</span></button>
+      </div>
+      <p class="credit" style="text-align:left;padding:10px 2px 0">Everything is saved only on this device. Nothing is sent to a server.</p>
+    </div>
   </section>
 
   <!-- ===== INSIGHTS ===== -->
@@ -536,8 +620,19 @@
   ];
 
   const KEY = "styailer.v4";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Storage full, try smaller photos"); } };
+  // Two demo accounts: one on the free plan, one on Premium. Each has its own closet on this device.
+  const ACCOUNTS = {
+    free:    {name:"Aysel Mammadova", plan:"Free",    color:"#7c6cf2", since:2026},
+    premium: {name:"Murad Aliyev",    plan:"Premium", color:"#1f2a5c", since:2025}
+  };
+  const FREE_LIMIT = 25, FREE_COMBOS = 3;
+  let acc = (()=>{ try { return localStorage.getItem("styailer.active")==="premium" ? "premium" : "free"; } catch { return "free"; } })();
+  const isPrem = () => acc==="premium";
+  const keyFor = a => a==="free" ? KEY : KEY+"."+a;
+  const load = () => { try { return JSON.parse(localStorage.getItem(keyFor(acc))); } catch { return null; } };
+  const save = () => { try { localStorage.setItem(keyFor(acc), JSON.stringify(state)); } catch(e){ toast("Storage full, try smaller photos"); } };
+  const initials = n => n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase() || "?";
+  const avatarFor = (a,name) => "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="${ACCOUNTS[a].color}"/><text x="60" y="61" font-family="-apple-system,Segoe UI,Helvetica,Arial" font-size="46" font-weight="600" fill="#fff" text-anchor="middle" dominant-baseline="middle">${initials(name)}</text></svg>`);
   function demoState(){ return {items: DEMO.map(([name,cat,color,style,warmth,img],i)=>({id:uid(),name,cat,color,style,warmth,img,wears:WEARS[i]})), worn:14, seen:[]}; }
   let state = load() || demoState(); if(!state.seen) state.seen=[]; save();
 
@@ -545,12 +640,12 @@
   const cap = s => s[0].toUpperCase()+s.slice(1);
 
   // ---------- Navigation ----------
-  const TABS=["today","closet","fit","shop","insights"];
+  const TABS=["today","closet","fit","shop","insights","account"];
   document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.addEventListener("click", () => { if(b.dataset.tab==="shop"){ shopView="stores"; } showTab(b.dataset.tab); }));
   function showTab(name){
     document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name));
     TABS.forEach(t => $("#tab-"+t).hidden = t!==name);
-    ({today:renderToday,closet:renderCloset,shop:renderShop,insights:renderInsights,fit:()=>{ if(window.FIT) window.FIT.show(); else window.__fitPending=true; }})[name]();
+    ({today:renderToday,closet:renderCloset,shop:renderShop,insights:renderInsights,account:renderAccount,fit:()=>{ if(window.FIT) window.FIT.show(); else window.__fitPending=true; }})[name]();
     if(name!=="fit" && window.FIT) window.FIT.hide();
     window.scrollTo({top:0});
   }
@@ -723,6 +818,7 @@
     if(e.submitter?.value!=="save") return;
     const name=$("#fName").value.trim(); if(!name){ e.preventDefault(); return; }
     if(!photoData){ e.preventDefault(); toast("Add a photo first"); return; }
+    if(!isPrem() && state.items.length>=FREE_LIMIT){ e.preventDefault(); toast(`Free plan holds ${FREE_LIMIT} items. Switch to Premium for unlimited.`); return; }
     state.items.unshift({id:uid(),name,cat:$("#fCat").value,style:$("#fStyle").value,warmth:$("#fWarm").value,color:fColor,photo:photoData,wears:0});
     outfit=null; save(); toast("Added to your closet"); showTab("closet");
   });
@@ -787,7 +883,7 @@
       $("#shopTitle").textContent=st.name; $("#shopSub").textContent=st.mall;
       const same=state.items.filter(i=>i.cat===p.cat&&i.color===p.color).length;
       const note = same ? `You already own ${same} ${p.color} ${CATS[p.cat].toLowerCase()}${same>1?"s":""}. Think twice.` : n>=12?"Great buy. It works with a lot of what you own.":n>=4?"Good buy. A few new combinations.":n?"Low match with your closet.":"No outfits with what you own yet.";
-      const shown = showAll ? combos : combos.slice(0,10);
+      const shown = !isPrem() ? combos.slice(0,FREE_COMBOS) : (showAll ? combos : combos.slice(0,10));
       const piece = (i,isNew)=>`<div class="piece ${isNew?"new":""}"><div class="ph"><img loading="lazy" src="${isNew?U(i.img,200,250):src(i)}" alt="">${isNew?"<em>New</em>":""}</div><span>${esc(i.name)}</span></div>`;
       v.innerHTML=`
         <div class="pHero"><div class="ph"><img src="${U(p.img,400,500)}" alt="${esc(p.name)}"></div>
@@ -802,7 +898,7 @@
           <div class="secHead"><h2>${n?`All ${n} combinations`:"Combinations"}</h2></div>
           ${n?`<div class="combos">${shown.map((c,k)=>`<div class="combo"><div class="ch"><b>Outfit ${k+1}</b><span>${c.length} pieces</span></div>
             <div class="pieces">${c.map((i,j)=>(j?'<span class="plus">+</span>':'')+piece(i,i===p)).join("")}</div></div>`).join("")}</div>
-            ${n>shown.length?`<button class="btn soft moreBtn" id="showAll">Show all ${n} combinations</button>`:""}`
+            ${n>shown.length ? (isPrem()?`<button class="btn soft moreBtn" id="showAll">Show all ${n} combinations</button>`:`<div class="lock"><b>${n-shown.length} more combinations</b><p>Free plan shows ${FREE_COMBOS}. Premium shows every outfit.</p><button class="btn" data-go="account">See Premium</button></div>`):""}`
           :`<div class="empty">Add more items to your closet to see combinations.</div>`}
         </div>`;
       const sa=$("#showAll"); if(sa) sa.onclick=()=>{ showAll=true; renderShop(); };
@@ -816,6 +912,46 @@
     const c=e.target.closest("[data-prod]"); if(c) openProduct(c.dataset.prod);
   });
 
+  // ---------- Account ----------
+  function prof(){ if(!state.profile) state.profile={name:ACCOUNTS[acc].name,style:"mixed",lang:"en",morning:true,offers:isPrem()}; return state.profile; }
+  function accName(a){ if(a===acc) return prof().name.trim()||ACCOUNTS[a].name; try{ const st=JSON.parse(localStorage.getItem(keyFor(a))); return st?.profile?.name?.trim()||ACCOUNTS[a].name; }catch{ return ACCOUNTS[a].name; } }
+  function updateMe(){
+    const n=accName(acc);
+    $("#meName").innerHTML = esc(n.split(" ")[0]) + (isPrem()?' <span class="proTag">Premium</span>':'');
+    $("#avatar").src = avatarFor(acc,n);
+  }
+  function switchAccount(a){
+    if(a===acc) return; save(); acc=a; try{ localStorage.setItem("styailer.active",a); }catch{}
+    state = load() || demoState(); if(!state.seen) state.seen=[]; prof(); save();
+    outfit=null; shopView="stores"; showAll=false; updateMe(); renderAccount(); toast(`Switched to ${accName(a)} · ${ACCOUNTS[a].plan}`);
+  }
+  function segHTML(el,opts,val,key){ el.innerHTML=opts.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===val}">${l}</button>`).join(""); el.onclick=e=>{const b=e.target.closest("[data-v]"); if(!b) return; prof()[key]=b.dataset.v; save(); renderAccount(); if(key==="lang"&&b.dataset.v!=="en") toast("Language preview: full translation coming soon");}; }
+  function renderAccount(){
+    const pr=prof(), it=state.items;
+    $("#accBack").innerHTML=svg('<path d="M15 5l-7 7 7 7"/>',2.2);
+    const nm=accName(acc);
+    $("#accAvatar").src=avatarFor(acc,nm);
+    $("#accName").textContent = nm;
+    $("#accMeta").textContent = `Baku · Member since ${ACCOUNTS[acc].since} · ${ACCOUNTS[acc].plan} plan`;
+    $("#accPlan").className="premium"+(isPrem()?" on":"");
+    $("#accPlan").innerHTML = isPrem()
+      ? `<small>Your plan</small><b>Premium · 4.99 AZN / month</b><p>Unlimited closet, every outfit combination in Shop, style analysis and weekly plans. Renews 4 January (demo).</p>`
+      : `<small>Free plan · ${state.items.length} of ${FREE_LIMIT} items</small><b>Go Premium for 4.99 AZN / month</b><p>Unlimited closet, every outfit combination in Shop, and style analysis. 7 days free.</p><button id="planBtn">Try the Premium account</button>`;
+    const pb=$("#planBtn"); if(pb) pb.onclick=()=>switchAccount("premium");
+    $("#accList").innerHTML = Object.keys(ACCOUNTS).map(a=>{ const n=accName(a); return `<button class="li acc" data-acc="${a}"><img class="avatar" src="${avatarFor(a,n)}" alt=""><span class="accT"><b>${esc(n)}</b><small>${ACCOUNTS[a].plan} plan</small></span>${a===acc?'<span class="cur">Current</span>':'<span class="chev">›</span>'}</button>`; }).join("");
+    $("#aItems").textContent=it.length; $("#aWorn").textContent=state.worn||0; $("#aNever").textContent=it.filter(i=>!i.wears).length;
+    const ni=$("#accNameIn"); if(document.activeElement!==ni) ni.value=pr.name;
+    segHTML($("#accStyle"),[["casual","Casual"],["mixed","Mixed"],["smart","Smart"]],pr.style,"style");
+    segHTML($("#accLang"),[["en","English"],["az","Azərbaycan"],["ru","Русский"]],pr.lang,"lang");
+    [["#swMorning","morning"],["#swOffers","offers"]].forEach(([id,k])=>{ const b=$(id); b.setAttribute("aria-checked",!!pr[k]); b.onclick=()=>{ pr[k]=!pr[k]; save(); b.setAttribute("aria-checked",pr[k]); }; });
+  }
+  $("#accNameIn").addEventListener("input",e=>{ prof().name=e.target.value; save(); updateMe(); const nm=accName(acc); $("#accName").textContent=nm; $("#accAvatar").src=avatarFor(acc,nm); });
+  $("#accList").addEventListener("click",e=>{ const b=e.target.closest("[data-acc]"); if(b) switchAccount(b.dataset.acc); });
+  $("#openAccount").addEventListener("click",()=>showTab("account"));
+  $("#accBack").addEventListener("click",()=>showTab("today"));
+  $("#accReset").addEventListener("click",()=>{ if(!confirm("Reset to the demo closet? Items you added will be removed.")) return; const pr=prof(); state=demoState(); state.profile=pr; outfit=null; save(); renderAccount(); toast("Demo closet restored"); });
+  $("#accClear").addEventListener("click",()=>{ if(!confirm("Delete all your data on this device? This can't be undone.")) return; try{localStorage.removeItem(KEY);}catch(e){} state={items:[],worn:0,seen:[]}; prof();  outfit=null; save(); updateMe(); renderAccount(); toast("All data deleted"); });
+
   // ---------- Insights ----------
   function renderInsights(){
     const it=state.items, never=it.filter(i=>!i.wears);
@@ -826,13 +962,14 @@
     $("#iTop").innerHTML = [...it].filter(i=>i.wears).sort((a,b)=>b.wears-a.wears).slice(0,5).map(i=>row(i,i.wears+"×")).join("") || `<p class="empty">Log an outfit to start tracking.</p>`;
     $("#iIdle").innerHTML = never.slice(0,5).map(i=>row(i,"")).join("") || `<p class="empty">Everything has been worn.</p>`;
     const cc={}; it.forEach(i=>cc[i.color]=(cc[i.color]||0)+1); const max=Math.max(1,...Object.values(cc));
+    if(!isPrem()){ $("#iColors").innerHTML=`<div class="lock"><b>Style analysis is a Premium feature</b><p>See your colours, what suits you and what you never wear.</p><button class="btn" data-go="account">See Premium</button></div>`; return; }
     $("#iColors").innerHTML = Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,n])=>`<div class="rowi"><span class="dot" style="background:${COLORS[c].hex}"></span><div class="t"><b>${cap(c)}</b><div class="bar"><i style="width:${n/max*100}%"></i></div></div><span class="v">${n}</span></div>`).join("");
   }
 
   // ---------- Init ----------
   const h=new Date().getHours();
   $("#greet").textContent = h<12?"Good morning":h<18?"Good afternoon":"Good evening";
-  $("#avatar").src = U("1684283377169-e3dcfec7790c",120,120);
+
   $("#heroImg").src = U("1584216338898-f34d78201414",900,500);
   $("#qaAdd").innerHTML=I.cam; $("#qaSwapI").innerHTML=I.swap; $("#qaShop").innerHTML=I.bag; $("#qaIns").innerHTML=I.chart;
   $("#btnWear").innerHTML=I.check+"I'm wearing this";
@@ -843,7 +980,7 @@
     todaysLook(){ if(!outfit) generate(); return (outfit||[]).map(i=>i.id); },
     log(ids){ ids.forEach(id=>{ const it=state.items.find(i=>i.id===id); if(it) it.wears=(it.wears||0)+1; }); state.worn=(state.worn||0)+1; save(); toast("Outfit logged for today"); }
   };
-  renderToday(); getWeather();
+  updateMe(); renderToday(); getWeather();
 })();
 </script>
 <script type="module" src="./fit.js"></script>
