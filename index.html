@@ -354,6 +354,9 @@
   .rrow .info b{display:block;font-size:15px}
   .rrow .info small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
   #shopView > .storeTop{margin-bottom:14px}
+
+  .logo.img{background:#fff;border:1px solid var(--line);padding:7px}
+  .logo.img img{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -421,7 +424,7 @@
   <section id="tab-shop" hidden>
     <div class="topbar"><div class="tbLeft"><button class="iconBtn" id="shopBack" aria-label="Back" hidden></button><h1 class="pageTitle" style="margin:0" id="shopTitle">Shop</h1></div><span class="tbSub" id="shopSub">Baku partner stores</span></div>
     <div id="shopView"></div>
-    <p class="credit">Demo catalogue: products, prices and offers are synthetic. Store names are used for illustration only.</p>
+    <p class="credit">Demo catalogue: products, prices and offers are synthetic. Store names and logos belong to their owners and are used for illustration only. Logos: Wikimedia Commons.</p>
   </section>
 
   <!-- ===== FITTING ROOM ===== -->
@@ -605,19 +608,19 @@
   const WEARS = [5,8,2,6,0,0,1,9,3,4,2,7,0,3,0,0,2];
 
   const STORES=[
-    {id:"bershka",name:"Bershka",mall:"28 Mall",mark:"B"},
-    {id:"zara",name:"Zara",mall:"28 Mall",mark:"Z"},
-    {id:"pullbear",name:"Pull&Bear",mall:"Ganjlik Mall",mark:"P&B"},
-    {id:"hm",name:"H&M",mall:"Ganjlik Mall",mark:"H&M"},
-    {id:"tommy",name:"Tommy Hilfiger",mall:"Port Baku Mall",mark:"TH"},
-    {id:"lacoste",name:"Lacoste",mall:"Port Baku Mall",mark:"L"},
-    {id:"polo",name:"Polo Ralph Lauren",mall:"Park Bulvar",mark:"PRL"},
-    {id:"mango",name:"Mango",mall:"28 Mall",mark:"M"},
-    {id:"massimo",name:"Massimo Dutti",mall:"Port Baku Mall",mark:"MD"},
-    {id:"stradivarius",name:"Stradivarius",mall:"Ganjlik Mall",mark:"S"},
-    {id:"lcw",name:"LC Waikiki",mall:"Deniz Mall",mark:"LCW"},
-    {id:"koton",name:"Koton",mall:"Deniz Mall",mark:"K"},
-    {id:"defacto",name:"DeFacto",mall:"Ganjlik Mall",mark:"DF"}
+    {id:"bershka",logo:"9/93/Bershka_logo_2023.svg",name:"Bershka",mall:"28 Mall",mark:"B"},
+    {id:"zara",logo:"f/fd/Zara_Logo.svg",name:"Zara",mall:"28 Mall",mark:"Z"},
+    {id:"pullbear",logo:"0/02/Pull%26Bear_logo_2023.svg",name:"Pull&Bear",mall:"Ganjlik Mall",mark:"P&B"},
+    {id:"hm",logo:"5/53/H%26M-Logo.svg",name:"H&M",mall:"Ganjlik Mall",mark:"H&M"},
+    {id:"tommy",logo:"9/9d/Tommy_Hilfiger_logo.svg",name:"Tommy Hilfiger",mall:"Port Baku Mall",mark:"TH"},
+    {id:"lacoste",logo:"7/79/Lacoste_wordmark_2011.svg",name:"Lacoste",mall:"Port Baku Mall",mark:"L"},
+    {id:"polo",logo:"7/72/Ralph_Lauren_logo.svg",name:"Polo Ralph Lauren",mall:"Park Bulvar",mark:"PRL"},
+    {id:"mango",logo:"1/1c/Logo_of_Mango_%28new%29.svg",name:"Mango",mall:"28 Mall",mark:"M"},
+    {id:"massimo",logo:"9/9c/Massimo_Dutti_logo_2024.svg",name:"Massimo Dutti",mall:"Port Baku Mall",mark:"MD"},
+    {id:"stradivarius",logo:"c/cb/Stradivarius_logo_2017.svg",name:"Stradivarius",mall:"Ganjlik Mall",mark:"S"},
+    {id:"lcw",logo:"4/44/LC_Waikiki_logo.svg",name:"LC Waikiki",mall:"Deniz Mall",mark:"LCW"},
+    {id:"koton",logo:"a/a3/Koton_logo.svg",name:"Koton",mall:"Deniz Mall",mark:"K"},
+    {id:"defacto",logo:"e/ed/DeFacto_logo.svg",name:"DeFacto",mall:"Ganjlik Mall",mark:"DF"}
   ];
   // name, category, colour, style, warmth, price, store, old price, photo
   const CATALOG=[
@@ -922,7 +925,8 @@
   let shopQuery="", browseAll=false;
   function pinned(){ if(!state.pinned) state.pinned = isPrem() ? ["zara","tommy","lacoste","polo"] : ["zara","bershka","hm"]; return state.pinned; }
   function togglePin(id){ const p=pinned(); const i=p.indexOf(id); if(i>=0) p.splice(i,1); else p.push(id); save(); toast(i>=0?`Unpinned ${storeOf(id).name}`:`Pinned ${storeOf(id).name}`); renderShop(); }
-  const logo = (st,size=48) => `<span class="logo" style="width:${size}px;height:${size}px;font-size:${st.mark.length>2?Math.round(size*.26):Math.round(size*.4)}px">${esc(st.mark)}</span>`;
+  // Store logos: public-domain wordmark files from Wikimedia Commons, with an initials tile as fallback
+  const logo = (st,size=48) => `<span class="logo ${st.logo?"img":""}" style="width:${size}px;height:${size}px;font-size:${st.mark.length>2?Math.round(size*.26):Math.round(size*.4)}px">${st.logo?`<img src="https://upload.wikimedia.org/wikipedia/commons/${st.logo}" alt="${esc(st.name)}" onerror="this.parentNode.classList.remove('img');this.replaceWith(document.createTextNode('${esc(st.mark)}'))">`:esc(st.mark)}</span>`;
   function storeInfo(st){ return CATALOG.filter(p=>p.store===st.id).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n); }
   function storeCard(st){
     const prods=storeInfo(st), best=prods[0];
