@@ -198,6 +198,30 @@
   .svCap p{opacity:.85;font-size:14px;margin-top:6px}
   .svNav{position:absolute;inset:0;display:grid;grid-template-columns:1fr 2fr;z-index:1}
 
+  /* Fitting room */
+  .stage{position:relative;margin-top:6px;height:min(62vh,520px);border-radius:26px;overflow:hidden;background:radial-gradient(120% 80% at 50% 20%,#ffffff 0%,#f3f1fb 55%,#e9e6f6 100%)}
+  .stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  .stage canvas:active{cursor:grabbing}
+  .stageHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.8);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px);transition:opacity .4s}
+  .stageLoading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600;font-size:14px}
+  .stageBtns{position:absolute;top:12px;right:12px;display:grid;gap:8px}
+  .stageBtns button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);backdrop-filter:blur(6px);display:grid;place-items:center;color:var(--ink);box-shadow:0 2px 8px rgba(17,19,24,.08)}
+  .stageBtns svg{width:18px;height:18px}
+  .wearing{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;min-height:28px}
+  .wearing span{font-size:12.5px;font-weight:600;background:var(--accentSoft);color:var(--accent);padding:6px 10px;border-radius:999px}
+  .wearing em{font-style:normal;font-size:13px;color:var(--muted);padding:6px 0}
+  .pickRow{margin-top:20px}
+  .pickRow h3{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+  .pickRow h3 small{font-weight:500;color:var(--muted);font-size:12.5px}
+  .pk{width:74px;text-align:left}
+  .pk .ph{width:74px;height:92px;border-radius:14px;overflow:hidden;background:var(--tile);position:relative;outline:2.5px solid transparent;outline-offset:2px;transition:outline-color .2s}
+  .pk .ph img{width:100%;height:100%;object-fit:cover}
+  .pk span{display:block;font-size:11px;font-weight:500;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  .pk.on .ph{outline-color:var(--accent)}
+  .pk.on span{color:var(--ink);font-weight:600}
+  .pk .ok{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:none;place-items:center}
+  .pk .ok svg{width:12px;height:12px}
+  .pk.on .ok{display:grid}
   .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-16px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:.3s cubic-bezier(.2,.8,.2,1);z-index:60;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%)}
   .empty{text-align:center;padding:40px 10px;color:var(--muted)}
@@ -242,7 +266,7 @@
       <div class="secHead"><h2>Today's look</h2><button class="link" id="btnSwap">Swap</button></div>
       <div class="tip" id="lookTip"></div>
       <div class="scroller outfitRow" id="outfitBox"></div>
-      <div class="actions"><button class="btn" id="btnWear"></button></div>
+      <div class="actions"><button class="btn soft" id="btnTry"></button><button class="btn" id="btnWear"></button></div>
     </div>
 
     <div class="sec">
@@ -286,6 +310,20 @@
     </div>
   </section>
 
+  <!-- ===== FITTING ROOM ===== -->
+  <section id="tab-fit" hidden>
+    <div class="topbar"><h1 class="pageTitle" style="margin:0">Fitting room</h1><button class="link" id="fitToday">Today's look</button></div>
+    <div class="stage" id="stage">
+      <canvas id="fitCanvas"></canvas>
+      <div class="stageHint" id="stageHint">Drag to turn</div>
+      <div class="stageLoading" id="stageLoading">Loading 3D model…</div>
+      <div class="stageBtns"><button id="fitBody" aria-label="Switch body"></button><button id="fitClear" aria-label="Clear outfit"></button></div>
+    </div>
+    <div class="wearing" id="wearing"></div>
+    <div class="actions"><button class="btn" id="fitWear"></button></div>
+    <div id="fitPickers"></div>
+  </section>
+
   <!-- ===== INSIGHTS ===== -->
   <section id="tab-insights" hidden>
     <div class="topbar"><h1 class="pageTitle" style="margin:0">Insights</h1></div>
@@ -305,8 +343,9 @@
   <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button role="tab" data-tab="closet" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2-2"/><path d="M12 6v1.5L3 14a1.5 1.5 0 0 0 .9 2.7h16.2A1.5 1.5 0 0 0 21 14l-9-6.5"/></svg>Closet</button>
   <button class="fab" data-go="add" aria-label="Add item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+  <button role="tab" data-tab="fit" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.2"/><path d="M8 21l1.2-7.5L7 9.5h10l-2.2 4L16 21"/><path d="M7 9.5 5 13M17 9.5l2 3.5"/></svg>Fit</button>
   <button role="tab" data-tab="shop" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>Shop</button>
-  <button role="tab" data-tab="insights" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+
 </nav>
 
 <!-- ADD ITEM SHEET -->
@@ -385,17 +424,15 @@
   // Synthetic demo closet (real photos, made-up data)
   const DEMO = [
     ["White crew tee","top","white","casual","light","1581655353564-df123a1eb820"],
-    ["Black graphic tee","top","black","casual","light","1780565336226-b53294a9592d"],
-    ["Grey hoodie","top","grey","casual","warm","1556821840-3a63f95609a7"],
-    ["Navy knit sweater","top","navy","any","warm","1771477126784-19e5372cea62"],
-    ["Linen shirt","top","grey","smart","light","1693443688057-85f57b872a3c"],
+    ["Black graphic tee","top","black","casual","light","1618354691438-25bc04584c23"],
+    ["Grey zip hoodie","top","grey","casual","warm","1655141559697-f927ed68170c"],
+    ["Navy knit sweater","top","navy","any","warm","1611312449545-94176309c857"],
+    ["Linen shirt","top","grey","smart","medium","1693443688057-85f57b872a3c"],
     ["Pink print blouse","top","pink","smart","light","1764271692129-767f58952c26"],
+    ["Charcoal sleeveless top","top","grey","smart","light","1519554318711-aaf73ece6ff9"],
     ["Blue jeans","bottom","denim","casual","medium","1714729382668-7bc3bb261662"],
-    ["Beige wide trousers","bottom","beige","smart","medium","1517445312882-bc9910d016b7"],
-    ["Black trousers","bottom","black","smart","medium","1761726065663-6e550c25a6ef"],
-    ["Grey trousers","bottom","grey","any","medium","1763451291832-a83d83336448"],
-    ["Black midi dress","dress","black","smart","medium","1533659828870-95ee305cee3e"],
-    ["Trench coat","outer","beige","any","medium","1676716105765-e19fe6a01851"],
+    ["Beige drawstring trousers","bottom","beige","any","medium","1711443813147-def27861b9af"],
+    ["Mustard trench coat","outer","yellow","any","medium","1768425296027-f0edc1269e7a"],
     ["Puffer jacket","outer","grey","casual","warm","1706765779494-2705542ebe74"],
     ["White sneakers","shoes","white","casual","medium","1561282109-3a8f490997cc"],
     ["Brown loafers","shoes","brown","smart","medium","1616406432452-07bc5938759d"],
@@ -404,24 +441,24 @@
     ["Canvas tote","acc","yellow","casual","medium","1780480999315-2c9b40d5085a"],
     ["Black crossbody bag","acc","black","any","medium","1620786514684-ff35b5aae55e"]
   ];
-  const WEARS = [5,8,2,6,0,0,9,3,4,0,1,4,2,7,0,3,0,0,2];
+  const WEARS = [5,8,2,6,0,0,1,9,3,4,2,7,0,3,0,0,2];
 
   const STORES=["All","28 Mall","Port Baku","Ganjlik Mall","Park Bulvar","Deniz Mall"];
   const CATALOG=[
     ["Striped cotton shirt","top","blue","smart","light",45,"28 Mall",59,"1589810635657-232948472d98"],
-    ["Lace blouse","top","white","smart","light",65,"Port Baku",0,"1779153996913-fc2565ed7e14"],
-    ["Camel cardigan","top","beige","casual","warm",59,"Park Bulvar",0,"1634389589159-5d48e1b1f83e"],
-    ["White midi skirt","bottom","white","smart","light",55,"Port Baku",0,"1762343041454-8f1fdd459811"],
-    ["Green satin skirt","bottom","green","smart","light",59,"Park Bulvar",75,"1790554255540-d9b0a365d4b7"],
-    ["Utility cargo pants","bottom","olive","casual","medium",69,"Ganjlik Mall",0,"1766575696324-5b65330f23c2"],
-    ["Tiered maxi dress","dress","green","any","light",95,"Port Baku",0,"1685703203919-0c2cfc893c60"],
-    ["Cream knit dress","dress","beige","any","warm",110,"Deniz Mall",139,"1759830268287-eed50f169180"],
+    ["Lace blouse","top","white","smart","light",65,"Port Baku",0,"1755189550602-f9e408fc45dc"],
+    ["Camel cardigan","top","beige","casual","warm",59,"Park Bulvar",0,"1683315565563-f72590773805"],
+    ["Brown tulle skirt","bottom","brown","smart","light",55,"Port Baku",0,"1527332042004-0b1a4d8646a3"],
+    ["Slim indigo jeans","bottom","denim","casual","medium",79,"28 Mall",99,"1714143136372-ddaf8b606da7"],
+    ["Black tailored trousers","bottom","black","smart","medium",85,"Deniz Mall",0,"1715269291684-967afa4db3b2"],
+    ["Green slip dress","dress","green","any","light",95,"Port Baku",0,"1724891793770-49b41a5c9731"],
+    ["White summer dress","dress","white","smart","light",110,"Deniz Mall",139,"1540459920617-415d62f1f76b"],
     ["Camel wool coat","outer","brown","smart","warm",219,"Park Bulvar",0,"1539533113208-f6df8cc8b543"],
     ["Denim jacket","outer","denim","casual","medium",89,"28 Mall",0,"1611312449408-fcece27cdbb7"],
     ["Tan suede boots","shoes","brown","any","warm",149,"Deniz Mall",0,"1605733160314-4fc7dac4bb16"],
     ["Mustard ballet flats","shoes","yellow","smart","light",79,"Ganjlik Mall",99,"1775297832774-9eb647970c68"],
-    ["Grey wool scarf","acc","grey","any","warm",35,"Park Bulvar",0,"1632490239123-4fe25e87378e"],
-    ["Black leather tote","acc","black","any","medium",120,"28 Mall",0,"1578237493287-8d4d2b03591a"]
+    ["Grey waffle scarf","acc","grey","any","warm",35,"Park Bulvar",0,"1706960784129-82c983b6d8e5"],
+    ["Black canvas tote","acc","black","any","medium",45,"28 Mall",0,"1578237493287-8d4d2b03591a"]
   ].map(([name,cat,color,style,warmth,price,store,old,img],i)=>({id:"p"+i,name,cat,color,style,warmth,price,store,old,img}));
 
   const LOOKS = [
@@ -435,7 +472,7 @@
     {img:"1590131222139-91ba5992e4ed", tag:"Event", title:"Black and a hat", text:"Monochrome black with one statement accessory."}
   ];
 
-  const KEY = "styailer.v3";
+  const KEY = "styailer.v4";
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Storage full, try smaller photos"); } };
   function demoState(){ return {items: DEMO.map(([name,cat,color,style,warmth,img],i)=>({id:uid(),name,cat,color,style,warmth,img,wears:WEARS[i]})), worn:14, seen:[]}; }
@@ -445,12 +482,13 @@
   const cap = s => s[0].toUpperCase()+s.slice(1);
 
   // ---------- Navigation ----------
-  const TABS=["today","closet","shop","insights"];
+  const TABS=["today","closet","fit","shop","insights"];
   document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
   function showTab(name){
     document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name));
     TABS.forEach(t => $("#tab-"+t).hidden = t!==name);
-    ({today:renderToday,closet:renderCloset,shop:renderShop,insights:renderInsights})[name]();
+    ({today:renderToday,closet:renderCloset,shop:renderShop,insights:renderInsights,fit:()=>{ if(window.FIT) window.FIT.show(); else window.__fitPending=true; }})[name]();
+    if(name!=="fit" && window.FIT) window.FIT.hide();
     window.scrollTo({top:0});
   }
   document.addEventListener("click", e => {
@@ -687,8 +725,16 @@
   $("#heroImg").src = U("1584216338898-f34d78201414",900,500);
   $("#qaAdd").innerHTML=I.cam; $("#qaSwapI").innerHTML=I.swap; $("#qaShop").innerHTML=I.bag; $("#qaIns").innerHTML=I.chart;
   $("#btnWear").innerHTML=I.check+"I'm wearing this";
+  $("#btnTry").innerHTML=svg('<circle cx="12" cy="4.5" r="2.2"/><path d="M8 21l1.2-7.5L7 9.5h10l-2.2 4L16 21"/>')+"Try it on";
+  $("#btnTry").addEventListener("click",()=>{ window.__fitLoad = outfit ? outfit.map(i=>i.id) : null; showTab("fit"); });
+  window.STY = {
+    get items(){ return state.items; }, COLORS, CATS, src, cap, esc, I, svg, toast,
+    todaysLook(){ if(!outfit) generate(); return (outfit||[]).map(i=>i.id); },
+    log(ids){ ids.forEach(id=>{ const it=state.items.find(i=>i.id===id); if(it) it.wears=(it.wears||0)+1; }); state.worn=(state.worn||0)+1; save(); toast("Outfit logged for today"); }
+  };
   renderToday(); getWeather();
 })();
 </script>
+<script type="module" src="./fit.js"></script>
 </body>
 </html>

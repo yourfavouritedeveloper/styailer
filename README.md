@@ -9,6 +9,7 @@ Styailer is a wardrobe assistant for young people in Baku. This MVP is a fronten
 - **Daily outfit:** the app suggests an outfit based on Baku's live weather (from Open-Meteo) and your plans for the day (casual, uni/work or event). It favours items you rarely wear.
 - **Outfit swaps:** don't like the suggestion? Swap for another look from your own closet.
 - **Shopping mode:** pick the type and colour of an item you're thinking of buying, and see how many new outfits it would unlock with what you already own.
+- **Fitting room:** a 3D mannequin you can rotate. Pick clothes from your closet and it puts them on, layer by layer. Built with Three.js (bundled in the repo).
 - **Style insights:** see which items you've never worn, your colour mix, and your most-worn pieces.
 
 ## Run locally
