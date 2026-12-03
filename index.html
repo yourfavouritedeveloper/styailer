@@ -227,6 +227,43 @@
   .empty{text-align:center;padding:40px 10px;color:var(--muted)}
   .credit{text-align:center;font-size:11.5px;color:var(--faint);margin-top:28px}
   .credit a{color:inherit}
+
+  .tbLeft{display:flex;align-items:center;gap:10px;min-width:0}
+  .tbLeft .iconBtn svg{width:20px;height:20px}
+  .tbSub{font-size:13px;color:var(--muted);font-weight:500;white-space:nowrap}
+  .stores{display:grid;gap:14px}
+  .store{display:flex;gap:14px;align-items:center;text-align:left;background:var(--tile);border-radius:22px;padding:10px;width:100%;transition:transform .2s}
+  .store:active{transform:scale(.985)}
+  .collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;width:118px;height:118px;border-radius:16px;overflow:hidden;flex:none;background:var(--tile2)}
+  .collage img{width:100%;height:100%;object-fit:cover}
+  .collage img:first-child{grid-row:1/3}
+  .store .info{flex:1;min-width:0}
+  .store .info b{display:block;font-size:18px;font-weight:700;letter-spacing:-.01em}
+  .store .info small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+  .store .info .best{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--accentSoft);color:var(--accent);font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px}
+  .store .chev{color:var(--muted);flex:none;width:20px;height:20px;margin-right:4px}
+  .storeHead{display:flex;gap:10px;align-items:center;margin:4px 0 16px;color:var(--muted);font-size:13.5px}
+  .storeHead b{color:var(--ink)}
+  .pHero{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+  .pHero .ph{width:132px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--tile);flex:none}
+  .pHero .ph img{width:100%;height:100%;object-fit:cover}
+  .pHero h2{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .pHero small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+  .pHero .price{margin-top:10px}
+  .combos{display:grid;gap:12px;margin-top:6px}
+  .combo{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}
+  .combo .ch{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+  .combo .ch b{color:var(--ink);font-size:14px}
+  .combo .pieces{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .combo .pieces::-webkit-scrollbar{display:none}
+  .piece{width:74px;flex:none}
+  .piece .ph{width:74px;height:92px;border-radius:12px;overflow:hidden;background:var(--tile);position:relative}
+  .piece .ph img{width:100%;height:100%;object-fit:cover}
+  .piece.new .ph{outline:2.5px solid var(--accent);outline-offset:2px}
+  .piece .ph em{position:absolute;left:5px;top:5px;font-style:normal;font-size:10px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:2px 6px}
+  .piece span{display:block;font-size:11.5px;line-height:1.25;margin-top:6px;color:var(--ink);font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .plus{align-self:center;color:var(--muted);font-weight:600;flex:none;margin-top:-20px}
+  .moreBtn{width:100%;margin-top:4px}
 </style>
 </head>
 <body>
@@ -291,23 +328,9 @@
 
   <!-- ===== SHOP ===== -->
   <section id="tab-shop" hidden>
-    <div class="topbar"><h1 class="pageTitle" style="margin:0">Shop</h1><span style="font-size:13px;color:var(--muted);font-weight:500">Baku partner stores</span></div>
-    <div class="panel" id="checker">
-      <div class="checkTop">
-        <div class="ph" id="cImg"></div>
-        <div style="flex:1;min-width:0">
-          <small style="color:var(--muted);font-size:12.5px;font-weight:600" id="cName">Tap a product to check it</small>
-          <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="big" id="sNum">–</span><b id="sTitle" style="font-size:15px">new outfits</b></div>
-          <p style="font-size:13px;color:var(--muted);margin-top:4px" id="sNote">See how well it fits what you already own.</p>
-        </div>
-      </div>
-      <div class="meter"><i id="sMeter" style="width:0"></i></div>
-    </div>
-    <div class="sec" style="margin-top:20px">
-      <div class="pills" id="storeFilter"></div>
-      <div class="grid2" id="catalog"></div>
-      <p class="credit">Demo catalogue: products, prices and offers are synthetic.</p>
-    </div>
+    <div class="topbar"><div class="tbLeft"><button class="iconBtn" id="shopBack" aria-label="Back" hidden></button><h1 class="pageTitle" style="margin:0" id="shopTitle">Shop</h1></div><span class="tbSub" id="shopSub">Baku partner stores</span></div>
+    <div id="shopView"></div>
+    <p class="credit">Demo catalogue: products, prices and offers are synthetic. Store names are used for illustration only.</p>
   </section>
 
   <!-- ===== FITTING ROOM ===== -->
@@ -443,23 +466,63 @@
   ];
   const WEARS = [5,8,2,6,0,0,1,9,3,4,2,7,0,3,0,0,2];
 
-  const STORES=["All","28 Mall","Port Baku","Ganjlik Mall","Park Bulvar","Deniz Mall"];
+  const STORES=[
+    {id:"bershka",name:"Bershka",mall:"28 Mall"},
+    {id:"zara",name:"Zara",mall:"28 Mall"},
+    {id:"pullbear",name:"Pull&Bear",mall:"Ganjlik Mall"},
+    {id:"hm",name:"H&M",mall:"Ganjlik Mall"},
+    {id:"tommy",name:"Tommy Hilfiger",mall:"Port Baku Mall"},
+    {id:"lacoste",name:"Lacoste",mall:"Port Baku Mall"},
+    {id:"polo",name:"Polo Ralph Lauren",mall:"Park Bulvar"}
+  ];
+  // name, category, colour, style, warmth, price, store, old price, photo
   const CATALOG=[
-    ["Striped cotton shirt","top","blue","smart","light",45,"28 Mall",59,"1589810635657-232948472d98"],
-    ["Lace blouse","top","white","smart","light",65,"Port Baku",0,"1755189550602-f9e408fc45dc"],
-    ["Camel cardigan","top","beige","casual","warm",59,"Park Bulvar",0,"1683315565563-f72590773805"],
-    ["Brown tulle skirt","bottom","brown","smart","light",55,"Port Baku",0,"1527332042004-0b1a4d8646a3"],
-    ["Slim indigo jeans","bottom","denim","casual","medium",79,"28 Mall",99,"1714143136372-ddaf8b606da7"],
-    ["Black tailored trousers","bottom","black","smart","medium",85,"Deniz Mall",0,"1715269291684-967afa4db3b2"],
-    ["Green slip dress","dress","green","any","light",95,"Port Baku",0,"1724891793770-49b41a5c9731"],
-    ["White summer dress","dress","white","smart","light",110,"Deniz Mall",139,"1540459920617-415d62f1f76b"],
-    ["Camel wool coat","outer","brown","smart","warm",219,"Park Bulvar",0,"1539533113208-f6df8cc8b543"],
-    ["Denim jacket","outer","denim","casual","medium",89,"28 Mall",0,"1611312449408-fcece27cdbb7"],
-    ["Tan suede boots","shoes","brown","any","warm",149,"Deniz Mall",0,"1605733160314-4fc7dac4bb16"],
-    ["Mustard ballet flats","shoes","yellow","smart","light",79,"Ganjlik Mall",99,"1775297832774-9eb647970c68"],
-    ["Grey waffle scarf","acc","grey","any","warm",35,"Park Bulvar",0,"1706960784129-82c983b6d8e5"],
-    ["Black canvas tote","acc","black","any","medium",45,"28 Mall",0,"1578237493287-8d4d2b03591a"]
+    ["Black relaxed tee","top","black","casual","light",25,"bershka",0,"1583743814966-8936f5b7be1a"],
+    ["Slim indigo jeans","bottom","denim","casual","medium",59,"bershka",79,"1714143136372-ddaf8b606da7"],
+    ["White patch hoodie","top","white","casual","warm",59,"bershka",0,"1678354885631-2c3433f3aab4"],
+    ["Red canvas sneakers","shoes","red","casual","medium",49,"bershka",0,"1650320079970-b4ee8f0dae33"],
+    ["Burgundy backpack","acc","red","casual","medium",45,"bershka",0,"1622560480654-d96214fdc887"],
+
+    ["Navy blazer","outer","navy","smart","medium",159,"zara",0,"1667283831517-5b747b3c17c8"],
+    ["White poplin shirt","top","white","smart","light",59,"zara",0,"1621773881532-fe65715b5137"],
+    ["Cream knit sweater","top","beige","any","warm",79,"zara",99,"1773747310674-b42a55d72003"],
+    ["Beige wide trousers","bottom","beige","smart","medium",69,"zara",0,"1789110853687-71692f0e86be"],
+    ["Brown leather loafers","shoes","brown","smart","medium",119,"zara",0,"1662541089338-c7d53b88be70"],
+    ["Black leather handbag","acc","black","smart","medium",99,"zara",0,"1705909237050-7a7625b47fac"],
+
+    ["Denim jacket","outer","denim","casual","medium",79,"pullbear",0,"1611312449408-fcece27cdbb7"],
+    ["Rust bomber jacket","outer","orange","casual","medium",89,"pullbear",109,"1591047139829-d91aecb6caea"],
+    ["Striped knit top","top","navy","casual","medium",39,"pullbear",0,"1624124959348-86710fef6630"],
+    ["Dark straight jeans","bottom","navy","casual","medium",59,"pullbear",0,"1624378441864-6eda7eac51cb"],
+    ["Grey canvas sneakers","shoes","grey","casual","medium",55,"pullbear",0,"1699092372473-a829f4421580"],
+
+    ["Basic tank tops","top","grey","casual","light",19,"hm",0,"1525171254930-643fc658b64e"],
+    ["Sage tank top","top","green","casual","light",15,"hm",0,"1789925941425-d05b6903674d"],
+    ["Light blue tee","top","blue","casual","light",15,"hm",0,"1564584217132-2271feaeb3c5"],
+    ["Mint linen trousers","bottom","green","casual","light",45,"hm",0,"1789110520410-4fce7246f844"],
+    ["Brown cotton trousers","bottom","brown","any","medium",49,"hm",59,"1789110520148-bb52ba37759b"],
+    ["Cream knit scarf","acc","beige","any","warm",25,"hm",0,"1491245257527-395e9c480145"],
+
+    ["Green cable-knit sweater","top","green","any","warm",189,"tommy",0,"1670603917227-3fd6882dbf97"],
+    ["Pink Oxford shirt","top","pink","smart","light",129,"tommy",0,"1598032895397-b9472444bf93"],
+    ["Classic navy polo","top","navy","smart","light",99,"tommy",0,"1720514496268-44bb31c03815"],
+    ["Tan Chelsea boots","shoes","brown","any","warm",249,"tommy",299,"1608629601270-a0007becead3"],
+    ["Brown leather belt","acc","brown","smart","medium",79,"tommy",0,"1664286074176-5206ee5dc878"],
+
+    ["Black piqué polo","top","black","smart","light",159,"lacoste",0,"1625910513413-c23b8bb81cba"],
+    ["White piqué polo","top","white","smart","light",159,"lacoste",0,"1671438118097-479e63198629"],
+    ["Green piqué polo","top","green","casual","light",149,"lacoste",0,"1586363129094-d7a38564fae1"],
+    ["White leather sneakers","shoes","white","casual","medium",229,"lacoste",0,"1620989928625-08536e746255"],
+    ["White cotton cap","acc","white","casual","light",69,"lacoste",0,"1588850561407-ed78c282e89b"],
+
+    ["Coral polo shirt","top","orange","casual","light",139,"polo",0,"1586363104862-3a5e2ab60d99"],
+    ["Olive polo shirt","top","olive","casual","light",139,"polo",0,"1771919331453-9a52362d8909"],
+    ["Cream cable sweater","top","white","any","warm",229,"polo",269,"1687275161342-8699c61e4364"],
+    ["Black suede boots","shoes","black","smart","warm",299,"polo",0,"1785711638824-71f401dbe856"],
+    ["Brown leather crossbody","acc","brown","smart","medium",249,"polo",0,"1600857062241-98e5dba7f214"],
+    ["Grey wool cap","acc","grey","casual","warm",59,"polo",0,"1521369909029-2afed882baee"]
   ].map(([name,cat,color,style,warmth,price,store,old,img],i)=>({id:"p"+i,name,cat,color,style,warmth,price,store,old,img}));
+  const storeOf = id => STORES.find(s=>s.id===id);
 
   const LOOKS = [
     {img:"1616847220575-31b062a4cd05", tag:"Office", title:"Sharp black blazer", text:"A dark blazer over neutrals works for meetings and dinner after."},
@@ -483,7 +546,7 @@
 
   // ---------- Navigation ----------
   const TABS=["today","closet","fit","shop","insights"];
-  document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.addEventListener("click", () => { if(b.dataset.tab==="shop"){ shopView="stores"; } showTab(b.dataset.tab); }));
   function showTab(name){
     document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name));
     TABS.forEach(t => $("#tab-"+t).hidden = t!==name);
@@ -493,7 +556,7 @@
   }
   document.addEventListener("click", e => {
     const g=e.target.closest("[data-go]"); if(!g) return;
-    const d=g.dataset.go; if(d==="add") openAdd(); else showTab(d);
+    const d=g.dataset.go; if(d==="add") openAdd(); else { if(d==="shop") shopView="stores"; showTab(d); }
   });
 
   // ---------- Weather ----------
@@ -665,44 +728,92 @@
   });
 
   // ---------- Shop ----------
-  function countOutfits(items){
-    const by=c=>items.filter(i=>i.cat===c), shoes=by("shoes"), combos=[];
-    by("top").forEach(t=>by("bottom").forEach(b=>shoes.forEach(s=>combos.push([t,b,s]))));
-    by("dress").forEach(d=>shoes.forEach(s=>combos.push([d,s])));
-    return combos.filter(c=>colorsOk(c.map(i=>i.color))).length;
+  const ORDER={top:0,dress:0,bottom:1,outer:2,shoes:3,acc:4};
+  function baseOutfits(items){
+    const by=c=>items.filter(i=>i.cat===c), shoes=by("shoes"), out=[];
+    by("top").forEach(t=>by("bottom").forEach(b=>shoes.forEach(s=>out.push([t,b,s]))));
+    by("dress").forEach(d=>shoes.forEach(s=>out.push([d,s])));
+    return out;
   }
-  function gainFor(p){
-    if(["outer","acc"].includes(p.cat)) return {n:state.items.filter(i=>["top","bottom","dress"].includes(i.cat)&&colorsOk([i.color,p.color])).length, unit:"matches"};
-    return {n:countOutfits([...state.items,p])-countOutfits(state.items), unit:"outfits"};
+  // Every outfit you could make with this product plus what is already in your closet
+  function combosFor(p){
+    const it=state.items, by=c=>it.filter(i=>i.cat===c);
+    let list=[];
+    if(p.cat==="top") by("bottom").forEach(b=>by("shoes").forEach(s=>list.push([p,b,s])));
+    else if(p.cat==="bottom") by("top").forEach(t=>by("shoes").forEach(s=>list.push([t,p,s])));
+    else if(p.cat==="dress") by("shoes").forEach(s=>list.push([p,s]));
+    else if(p.cat==="shoes"){ by("top").forEach(t=>by("bottom").forEach(b=>list.push([t,b,p]))); by("dress").forEach(d=>list.push([d,p])); }
+    else list=baseOutfits(it).map(o=>[...o,p]);
+    // smart pieces go with smart or "any" pieces, casual with casual or "any"
+    const styleOk = c => p.style==="any" || !c.some(i=>i!==p && i.style!=="any" && i.style!==p.style);
+    const warmOk = c => !(c.some(i=>i.warmth==="light") && c.some(i=>i.warmth==="warm"));
+    return list.filter(c=>colorsOk(c.map(i=>i.color)) && styleOk(c) && warmOk(c)).map(c=>[...c].sort((a,b)=>ORDER[a.cat]-ORDER[b.cat]));
   }
+  function gainFor(p){ return {n:combosFor(p).length, unit:"outfits"}; }
+
   function productCard(p,g){
-    return `<button class="pcard ${picked===p.id?"sel":""}" data-prod="${p.id}" style="text-align:left">
-      <div class="ph"><img loading="lazy" src="${U(p.img)}" alt="${esc(p.name)}"><span class="chipTag r ${g.n<3?"low":""}">+${g.n} ${g.unit}</span></div>
-      <b>${esc(p.name)}</b><small>${p.store} · ${CATS[p.cat]}</small>
+    return `<button class="pcard" data-prod="${p.id}" style="text-align:left">
+      <div class="ph"><img loading="lazy" src="${U(p.img)}" alt="${esc(p.name)}"><span class="chipTag r ${g.n<3?"low":""}">+${g.n} ${g.n===1?"outfit":"outfits"}</span></div>
+      <b>${esc(p.name)}</b><small>${esc(storeOf(p.store).name)} · ${CATS[p.cat]}</small>
       <span class="price ${p.old?"sale":""}">${p.price} AZN${p.old?`<span class="old">${p.old} AZN</span>`:""}</span>
     </button>`;
   }
-  let storeSel="All", picked=null;
+
+  let shopView="stores", storeSel=null, picked=null, showAll=false;
+  const back = svg('<path d="M15 5l-7 7 7 7"/>',2.2), chev = svg('<path d="M9 5l7 7-7 7"/>',2);
+
   function renderShop(){
-    $("#storeFilter").innerHTML = STORES.map(s=>`<button class="pill" data-store="${s}" aria-pressed="${s===storeSel}">${s}</button>`).join("");
-    $("#catalog").innerHTML = CATALOG.filter(p=>storeSel==="All"||p.store===storeSel).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n).map(({p,g})=>productCard(p,g)).join("");
-    if(!picked){ picked=CATALOG.map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n)[0].p.id; renderShop(); return; }
-    renderChecker();
+    const v=$("#shopView"), bk=$("#shopBack");
+    bk.innerHTML=back; bk.hidden = shopView==="stores";
+    if(shopView==="stores"){
+      $("#shopTitle").textContent="Shop"; $("#shopSub").textContent=`${STORES.length} partner stores`;
+      v.innerHTML=`<p class="sub" style="margin-top:2px">Pick a store to see which pieces work with your closet.</p><div class="stores">${STORES.map(st=>{
+        const prods=CATALOG.filter(p=>p.store===st.id).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n);
+        const best=prods[0];
+        return `<button class="store" data-store="${st.id}">
+          <div class="collage">${prods.slice(0,3).map(x=>`<img loading="lazy" src="${U(x.p.img,240,300)}" alt="">`).join("")}</div>
+          <div class="info"><b>${esc(st.name)}</b><small>${esc(st.mall)} · ${prods.length} items</small>
+          <span class="best">Best: ${esc(best.p.name)} +${best.g.n}</span></div>
+          <span class="chev">${chev}</span></button>`;}).join("")}</div>`;
+    } else if(shopView==="store"){
+      const st=storeOf(storeSel);
+      $("#shopTitle").textContent=st.name; $("#shopSub").textContent=st.mall;
+      const prods=CATALOG.filter(p=>p.store===st.id).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n);
+      const total=prods.reduce((s,x)=>s+x.g.n,0);
+      v.innerHTML=`<div class="storeHead"><span><b>${prods.length} items</b> · ${total} possible new outfits with your closet</span></div>
+        <div class="grid2">${prods.map(({p,g})=>productCard(p,g)).join("")}</div>`;
+    } else {
+      const p=CATALOG.find(x=>x.id===picked), st=storeOf(p.store), combos=combosFor(p), n=combos.length;
+      $("#shopTitle").textContent=st.name; $("#shopSub").textContent=st.mall;
+      const same=state.items.filter(i=>i.cat===p.cat&&i.color===p.color).length;
+      const note = same ? `You already own ${same} ${p.color} ${CATS[p.cat].toLowerCase()}${same>1?"s":""}. Think twice.` : n>=12?"Great buy. It works with a lot of what you own.":n>=4?"Good buy. A few new combinations.":n?"Low match with your closet.":"No outfits with what you own yet.";
+      const shown = showAll ? combos : combos.slice(0,10);
+      const piece = (i,isNew)=>`<div class="piece ${isNew?"new":""}"><div class="ph"><img loading="lazy" src="${isNew?U(i.img,200,250):src(i)}" alt="">${isNew?"<em>New</em>":""}</div><span>${esc(i.name)}</span></div>`;
+      v.innerHTML=`
+        <div class="pHero"><div class="ph"><img src="${U(p.img,400,500)}" alt="${esc(p.name)}"></div>
+          <div><h2>${esc(p.name)}</h2><small>${esc(st.name)} · ${CATS[p.cat]} · ${cap(p.color)}</small>
+          <span class="price ${p.old?"sale":""}">${p.price} AZN${p.old?`<span class="old">${p.old} AZN</span>`:""}</span></div></div>
+        <div class="panel">
+          <div style="display:flex;align-items:baseline;gap:8px"><span class="big">+${n}</span><b style="font-size:15px">${n===1?"new outfit":"new outfits"}</b></div>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px">${note}</p>
+          <div class="meter"><i style="width:${Math.min(100,n/30*100)}%"></i></div>
+        </div>
+        <div class="sec" style="margin-top:20px">
+          <div class="secHead"><h2>${n?`All ${n} combinations`:"Combinations"}</h2></div>
+          ${n?`<div class="combos">${shown.map((c,k)=>`<div class="combo"><div class="ch"><b>Outfit ${k+1}</b><span>${c.length} pieces</span></div>
+            <div class="pieces">${c.map((i,j)=>(j?'<span class="plus">+</span>':'')+piece(i,i===p)).join("")}</div></div>`).join("")}</div>
+            ${n>shown.length?`<button class="btn soft moreBtn" id="showAll">Show all ${n} combinations</button>`:""}`
+          :`<div class="empty">Add more items to your closet to see combinations.</div>`}
+        </div>`;
+      const sa=$("#showAll"); if(sa) sa.onclick=()=>{ showAll=true; renderShop(); };
+    }
   }
-  function renderChecker(){
-    const p=CATALOG.find(x=>x.id===picked); if(!p) return; const g=gainFor(p);
-    const same=state.items.filter(i=>i.cat===p.cat&&i.color===p.color).length;
-    $("#cImg").innerHTML=`<img src="${U(p.img,200,250)}" alt="">`;
-    $("#cName").textContent=`${p.name} · ${p.store} · ${p.price} AZN`;
-    $("#sNum").textContent="+"+g.n; $("#sTitle").textContent = g.unit==="matches"?"pieces it matches":(g.n===1?"new outfit":"new outfits");
-    $("#sNote").textContent = same ? `You already own ${same} ${p.color} ${CATS[p.cat].toLowerCase()}${same>1?"s":""}. Think twice.` : g.n>=12?"Great buy. It works with a lot of what you own.":g.n>=4?"Good buy. A few new combinations.":"Low match with your closet.";
-    $("#sMeter").style.width = Math.min(100, g.n/(g.unit==="matches"?15:30)*100)+"%";
-  }
-  $("#storeFilter").addEventListener("click",e=>{const b=e.target.closest("[data-store]"); if(!b) return; storeSel=b.dataset.store; renderShop();});
+  function openStore(id){ storeSel=id; shopView="store"; renderShop(); window.scrollTo({top:0}); }
+  function openProduct(id){ picked=id; storeSel=CATALOG.find(p=>p.id===id).store; shopView="product"; showAll=false; if($("#tab-shop").hidden) showTab("shop"); else renderShop(); window.scrollTo({top:0}); }
+  $("#shopBack").addEventListener("click",()=>{ shopView = shopView==="product" ? "store" : "stores"; renderShop(); window.scrollTo({top:0}); });
   document.addEventListener("click",e=>{
-    const c=e.target.closest("[data-prod]"); if(!c) return; picked=c.dataset.prod;
-    if($("#tab-shop").hidden) showTab("shop"); else renderShop();
-    window.scrollTo({top:0,behavior:"smooth"});
+    const s=e.target.closest("[data-store]"); if(s){ openStore(s.dataset.store); return; }
+    const c=e.target.closest("[data-prod]"); if(c) openProduct(c.dataset.prod);
   });
 
   // ---------- Insights ----------
