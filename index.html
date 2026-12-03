@@ -310,6 +310,24 @@
   .lock b{display:block;font-size:15px;color:var(--ink)}
   .lock p{font-size:13px;color:var(--muted);margin:4px 0 12px}
   .lock .btn{width:100%}
+
+  .planTag{display:inline-flex;align-items:center;vertical-align:middle;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:var(--accentSoft);color:var(--accent);margin-left:6px;position:relative;top:-2px}
+  .planTag.free{background:#e7f6ec;color:#1f8a4c}
+  .gateCard{background:var(--tile);border-radius:22px;padding:26px 20px;text-align:center;margin-top:10px}
+  .gateCard .gateIcon{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--accentSoft);color:var(--accent);margin:0 auto 12px}
+  .gateCard .gateIcon svg{width:26px;height:26px}
+  .gateCard .planTag{margin:0}
+  .gateCard b{display:block;font-size:19px;font-weight:700;margin-top:10px}
+  .gateCard p{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .gateCard .gateFree{font-size:12.5px;margin-top:12px}
+  .gateCard .btn{width:100%;margin-top:16px}
+  .seg button.locked{opacity:.7;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .seg button svg{width:12px;height:12px}
+  .lockTag{display:inline-flex;align-items:center;gap:3px}
+  .lockTag svg{width:11px;height:11px}
+  .best.muted{background:var(--tile2);color:var(--muted)}
+  .best svg{width:12px;height:12px}
+  nav.tabs .navLock{opacity:.55}
 </style>
 </head>
 <body>
@@ -346,7 +364,8 @@
     </div>
 
     <div class="sec">
-      <div class="secHead"><h2>Today's look</h2><button class="link" id="btnSwap">Swap</button></div>
+      <div class="secHead"><h2>Weather outfit <span class="planTag free">Free</span></h2><button class="link" id="btnSwap">Swap</button></div>
+      <p class="sub" style="margin-top:-4px">Picked from your closet for today's weather in Baku.</p>
       <div class="tip" id="lookTip"></div>
       <div class="scroller outfitRow" id="outfitBox"></div>
       <div class="actions"><button class="btn soft" id="btnTry"></button><button class="btn" id="btnWear"></button></div>
@@ -358,7 +377,7 @@
     </div>
 
     <div class="sec">
-      <div class="secHead"><h2>Picked for your closet</h2><button class="link" data-go="shop">See all</button></div>
+      <div class="secHead"><h2 id="picksTitle">Picked for your closet</h2><button class="link" data-go="shop">See all</button></div>
       <div class="scroller" id="picks"></div>
     </div>
   </section>
@@ -381,7 +400,9 @@
 
   <!-- ===== FITTING ROOM ===== -->
   <section id="tab-fit" hidden>
-    <div class="topbar"><h1 class="pageTitle" style="margin:0">Fitting room</h1><button class="link" id="fitToday">Today's look</button></div>
+    <div class="topbar"><h1 class="pageTitle" style="margin:0">Fitting room <span class="planTag">Premium</span></h1><button class="link" id="fitToday">Today's look</button></div>
+    <div class="gate" id="fitLock" hidden></div>
+    <div id="fitMain">
     <div class="stage" id="stage">
       <canvas id="fitCanvas"></canvas>
       <div class="stageHint" id="stageHint">Drag to turn</div>
@@ -391,6 +412,7 @@
     <div class="wearing" id="wearing"></div>
     <div class="actions"><button class="btn" id="fitWear"></button></div>
     <div id="fitPickers"></div>
+      </div>
   </section>
 
   <!-- ===== ACCOUNT ===== -->
@@ -433,7 +455,9 @@
 
   <!-- ===== INSIGHTS ===== -->
   <section id="tab-insights" hidden>
-    <div class="topbar"><h1 class="pageTitle" style="margin:0">Insights</h1></div>
+    <div class="topbar"><h1 class="pageTitle" style="margin:0">Insights <span class="planTag">Premium</span></h1></div>
+    <div class="gate" id="insLock" hidden></div>
+    <div id="insMain">
     <div class="stats">
       <div class="stat"><small>Never worn</small><b id="iNever">0</b><span id="iNeverPct"></span></div>
       <div class="stat"><small>Outfits logged</small><b id="iWorn">0</b><span>this month</span></div>
@@ -441,6 +465,7 @@
     <div class="sec"><div class="secHead"><h2>Most worn</h2></div><div class="rows" id="iTop"></div></div>
     <div class="sec"><div class="secHead"><h2>Waiting to be worn</h2></div><div class="rows" id="iIdle"></div></div>
     <div class="sec"><div class="secHead"><h2>Your colours</h2></div><div class="rows" id="iColors"></div></div>
+      </div>
   </section>
 
   <p class="credit">Styailer MVP · Photos from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> · Data stays on your device</p>
@@ -512,6 +537,7 @@
     chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
     cam: svg('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'),
     x: svg('<path d="M6 6l12 12M18 6 6 18"/>',2.4),
+    lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2),
     info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'),
     sun: svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',1.6),
     cloud: svg('<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z"/>',1.6),
@@ -645,7 +671,7 @@
   function showTab(name){
     document.querySelectorAll("nav.tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name));
     TABS.forEach(t => $("#tab-"+t).hidden = t!==name);
-    ({today:renderToday,closet:renderCloset,shop:renderShop,insights:renderInsights,account:renderAccount,fit:()=>{ if(window.FIT) window.FIT.show(); else window.__fitPending=true; }})[name]();
+    ({today:renderToday,closet:renderCloset,shop:renderShop,insights:renderInsights,account:renderAccount,fit:()=>{ const lock=!isPrem(); $("#fitLock").hidden=!lock; $("#fitMain").hidden=lock; if(lock){ $("#fitLock").innerHTML=gate("3D fitting room","Try outfits on a 3D model before you wear them."); return; } if(window.FIT) window.FIT.show(); else window.__fitPending=true; }})[name]();
     if(name!=="fit" && window.FIT) window.FIT.hide();
     window.scrollTo({top:0});
   }
@@ -672,6 +698,7 @@
   // ---------- Outfit engine ----------
   let occasion = "casual", outfit = null;
   document.querySelectorAll("#occasions button").forEach(c => c.addEventListener("click", () => {
+    if(!isPrem() && c.dataset.occ!=="casual"){ toast("Uni / Work and Event outfits are Premium"); return; }
     document.querySelectorAll("#occasions button").forEach(x => x.setAttribute("aria-pressed", x===c));
     occasion = c.dataset.occ; generate(); renderOutfit();
   }));
@@ -849,7 +876,7 @@
 
   function productCard(p,g){
     return `<button class="pcard" data-prod="${p.id}" style="text-align:left">
-      <div class="ph"><img loading="lazy" src="${U(p.img)}" alt="${esc(p.name)}"><span class="chipTag r ${g.n<3?"low":""}">+${g.n} ${g.n===1?"outfit":"outfits"}</span></div>
+      <div class="ph"><img loading="lazy" src="${U(p.img)}" alt="${esc(p.name)}">${isPrem()?`<span class="chipTag r ${g.n<3?"low":""}">+${g.n} ${g.n===1?"outfit":"outfits"}</span>`:`<span class="chipTag r low lockTag">${I.lock}Match</span>`}</div>
       <b>${esc(p.name)}</b><small>${esc(storeOf(p.store).name)} · ${CATS[p.cat]}</small>
       <span class="price ${p.old?"sale":""}">${p.price} AZN${p.old?`<span class="old">${p.old} AZN</span>`:""}</span>
     </button>`;
@@ -869,27 +896,27 @@
         return `<button class="store" data-store="${st.id}">
           <div class="collage">${prods.slice(0,3).map(x=>`<img loading="lazy" src="${U(x.p.img,240,300)}" alt="">`).join("")}</div>
           <div class="info"><b>${esc(st.name)}</b><small>${esc(st.mall)} · ${prods.length} items</small>
-          <span class="best">Best: ${esc(best.p.name)} +${best.g.n}</span></div>
+          ${isPrem()?`<span class="best">Best: ${esc(best.p.name)} +${best.g.n}</span>`:`<span class="best muted">${I.lock}Closet match is Premium</span>`}</div>
           <span class="chev">${chev}</span></button>`;}).join("")}</div>`;
     } else if(shopView==="store"){
       const st=storeOf(storeSel);
       $("#shopTitle").textContent=st.name; $("#shopSub").textContent=st.mall;
       const prods=CATALOG.filter(p=>p.store===st.id).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n);
       const total=prods.reduce((s,x)=>s+x.g.n,0);
-      v.innerHTML=`<div class="storeHead"><span><b>${prods.length} items</b> · ${total} possible new outfits with your closet</span></div>
+      v.innerHTML=`<div class="storeHead"><span><b>${prods.length} items</b>${isPrem()?` · ${total} possible new outfits with your closet`:" · Outfit matching is a Premium feature"}</span></div>
         <div class="grid2">${prods.map(({p,g})=>productCard(p,g)).join("")}</div>`;
     } else {
       const p=CATALOG.find(x=>x.id===picked), st=storeOf(p.store), combos=combosFor(p), n=combos.length;
       $("#shopTitle").textContent=st.name; $("#shopSub").textContent=st.mall;
       const same=state.items.filter(i=>i.cat===p.cat&&i.color===p.color).length;
       const note = same ? `You already own ${same} ${p.color} ${CATS[p.cat].toLowerCase()}${same>1?"s":""}. Think twice.` : n>=12?"Great buy. It works with a lot of what you own.":n>=4?"Good buy. A few new combinations.":n?"Low match with your closet.":"No outfits with what you own yet.";
-      const shown = !isPrem() ? combos.slice(0,FREE_COMBOS) : (showAll ? combos : combos.slice(0,10));
+      const shown = showAll ? combos : combos.slice(0,10);
       const piece = (i,isNew)=>`<div class="piece ${isNew?"new":""}"><div class="ph"><img loading="lazy" src="${isNew?U(i.img,200,250):src(i)}" alt="">${isNew?"<em>New</em>":""}</div><span>${esc(i.name)}</span></div>`;
       v.innerHTML=`
         <div class="pHero"><div class="ph"><img src="${U(p.img,400,500)}" alt="${esc(p.name)}"></div>
           <div><h2>${esc(p.name)}</h2><small>${esc(st.name)} · ${CATS[p.cat]} · ${cap(p.color)}</small>
           <span class="price ${p.old?"sale":""}">${p.price} AZN${p.old?`<span class="old">${p.old} AZN</span>`:""}</span></div></div>
-        <div class="panel">
+        ${!isPrem() ? gate("Will it work with your closet?","Premium shows how many new outfits this item makes with what you own, and every combination.") : `        <div class="panel">
           <div style="display:flex;align-items:baseline;gap:8px"><span class="big">+${n}</span><b style="font-size:15px">${n===1?"new outfit":"new outfits"}</b></div>
           <p style="font-size:13px;color:var(--muted);margin-top:4px">${note}</p>
           <div class="meter"><i style="width:${Math.min(100,n/30*100)}%"></i></div>
@@ -898,9 +925,9 @@
           <div class="secHead"><h2>${n?`All ${n} combinations`:"Combinations"}</h2></div>
           ${n?`<div class="combos">${shown.map((c,k)=>`<div class="combo"><div class="ch"><b>Outfit ${k+1}</b><span>${c.length} pieces</span></div>
             <div class="pieces">${c.map((i,j)=>(j?'<span class="plus">+</span>':'')+piece(i,i===p)).join("")}</div></div>`).join("")}</div>
-            ${n>shown.length ? (isPrem()?`<button class="btn soft moreBtn" id="showAll">Show all ${n} combinations</button>`:`<div class="lock"><b>${n-shown.length} more combinations</b><p>Free plan shows ${FREE_COMBOS}. Premium shows every outfit.</p><button class="btn" data-go="account">See Premium</button></div>`):""}`
+            ${n>shown.length?`<button class="btn soft moreBtn" id="showAll">Show all ${n} combinations</button>`:""}`
           :`<div class="empty">Add more items to your closet to see combinations.</div>`}
-        </div>`;
+        </div>`}`;
       const sa=$("#showAll"); if(sa) sa.onclick=()=>{ showAll=true; renderShop(); };
     }
   }
@@ -912,6 +939,17 @@
     const c=e.target.closest("[data-prod]"); if(c) openProduct(c.dataset.prod);
   });
 
+  // ---------- Plans ----------
+  function gate(title,text){ return `<div class="gateCard"><span class="gateIcon">${I.lock}</span><span class="planTag">Premium</span><b>${title}</b><p>${text}</p><p class="gateFree">On the free plan you get your digital closet and a daily weather outfit.</p><button class="btn" data-go="account">See Premium · 4.99 AZN / month</button></div>`; }
+  function applyPlan(){
+    const prem=isPrem();
+    if(!prem && occasion!=="casual"){ occasion="casual"; outfit=null; }
+    document.querySelectorAll("#occasions button").forEach(b=>{ const locked=!prem && b.dataset.occ!=="casual"; b.classList.toggle("locked",locked); b.setAttribute("aria-pressed", b.dataset.occ===occasion); b.innerHTML=(locked?I.lock:"")+({casual:"Casual",work:"Uni / Work",event:"Event"})[b.dataset.occ]; });
+    $("#btnTry").innerHTML = svg('<circle cx="12" cy="4.5" r="2.2"/><path d="M8 21l1.2-7.5L7 9.5h10l-2.2 4L16 21"/>')+(prem?"Try it on":"Try it on · Premium");
+    $("#picksTitle").textContent = prem ? "Picked for your closet" : "From partner stores";
+    document.querySelector('nav.tabs [data-tab="fit"]').classList.toggle("navLock",!prem);
+  }
+
   // ---------- Account ----------
   function prof(){ if(!state.profile) state.profile={name:ACCOUNTS[acc].name,style:"mixed",lang:"en",morning:true,offers:isPrem()}; return state.profile; }
   function accName(a){ if(a===acc) return prof().name.trim()||ACCOUNTS[a].name; try{ const st=JSON.parse(localStorage.getItem(keyFor(a))); return st?.profile?.name?.trim()||ACCOUNTS[a].name; }catch{ return ACCOUNTS[a].name; } }
@@ -919,6 +957,7 @@
     const n=accName(acc);
     $("#meName").innerHTML = esc(n.split(" ")[0]) + (isPrem()?' <span class="proTag">Premium</span>':'');
     $("#avatar").src = avatarFor(acc,n);
+    applyPlan();
   }
   function switchAccount(a){
     if(a===acc) return; save(); acc=a; try{ localStorage.setItem("styailer.active",a); }catch{}
@@ -935,8 +974,8 @@
     $("#accMeta").textContent = `Baku · Member since ${ACCOUNTS[acc].since} · ${ACCOUNTS[acc].plan} plan`;
     $("#accPlan").className="premium"+(isPrem()?" on":"");
     $("#accPlan").innerHTML = isPrem()
-      ? `<small>Your plan</small><b>Premium · 4.99 AZN / month</b><p>Unlimited closet, every outfit combination in Shop, style analysis and weekly plans. Renews 4 January (demo).</p>`
-      : `<small>Free plan · ${state.items.length} of ${FREE_LIMIT} items</small><b>Go Premium for 4.99 AZN / month</b><p>Unlimited closet, every outfit combination in Shop, and style analysis. 7 days free.</p><button id="planBtn">Try the Premium account</button>`;
+      ? `<small>Your plan</small><b>Premium · 4.99 AZN / month</b><p>Unlimited closet, Uni / Work and Event outfits, 3D fitting room, closet matching in Shop and style insights. Renews 4 January (demo).</p>`
+      : `<small>Free plan · ${state.items.length} of ${FREE_LIMIT} items</small><b>Go Premium for 4.99 AZN / month</b><p>Free includes your closet and a daily weather outfit. Premium adds Uni / Work and Event outfits, the 3D fitting room, closet matching in Shop and style insights. 7 days free.</p><button id="planBtn">Try the Premium account</button>`;
     const pb=$("#planBtn"); if(pb) pb.onclick=()=>switchAccount("premium");
     $("#accList").innerHTML = Object.keys(ACCOUNTS).map(a=>{ const n=accName(a); return `<button class="li acc" data-acc="${a}"><img class="avatar" src="${avatarFor(a,n)}" alt=""><span class="accT"><b>${esc(n)}</b><small>${ACCOUNTS[a].plan} plan</small></span>${a===acc?'<span class="cur">Current</span>':'<span class="chev">›</span>'}</button>`; }).join("");
     $("#aItems").textContent=it.length; $("#aWorn").textContent=state.worn||0; $("#aNever").textContent=it.filter(i=>!i.wears).length;
@@ -954,6 +993,8 @@
 
   // ---------- Insights ----------
   function renderInsights(){
+    const lock=!isPrem(); $("#insLock").hidden=!lock; $("#insMain").hidden=lock;
+    if(lock){ $("#insLock").innerHTML=gate("Style insights","See what you wear most, what you never wear and which colours suit you."); return; }
     const it=state.items, never=it.filter(i=>!i.wears);
     $("#iNever").textContent=never.length;
     $("#iNeverPct").textContent = it.length?`${Math.round(never.length/it.length*100)}% of your closet`:"";
@@ -962,7 +1003,6 @@
     $("#iTop").innerHTML = [...it].filter(i=>i.wears).sort((a,b)=>b.wears-a.wears).slice(0,5).map(i=>row(i,i.wears+"×")).join("") || `<p class="empty">Log an outfit to start tracking.</p>`;
     $("#iIdle").innerHTML = never.slice(0,5).map(i=>row(i,"")).join("") || `<p class="empty">Everything has been worn.</p>`;
     const cc={}; it.forEach(i=>cc[i.color]=(cc[i.color]||0)+1); const max=Math.max(1,...Object.values(cc));
-    if(!isPrem()){ $("#iColors").innerHTML=`<div class="lock"><b>Style analysis is a Premium feature</b><p>See your colours, what suits you and what you never wear.</p><button class="btn" data-go="account">See Premium</button></div>`; return; }
     $("#iColors").innerHTML = Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,n])=>`<div class="rowi"><span class="dot" style="background:${COLORS[c].hex}"></span><div class="t"><b>${cap(c)}</b><div class="bar"><i style="width:${n/max*100}%"></i></div></div><span class="v">${n}</span></div>`).join("");
   }
 
@@ -974,7 +1014,7 @@
   $("#qaAdd").innerHTML=I.cam; $("#qaSwapI").innerHTML=I.swap; $("#qaShop").innerHTML=I.bag; $("#qaIns").innerHTML=I.chart;
   $("#btnWear").innerHTML=I.check+"I'm wearing this";
   $("#btnTry").innerHTML=svg('<circle cx="12" cy="4.5" r="2.2"/><path d="M8 21l1.2-7.5L7 9.5h10l-2.2 4L16 21"/>')+"Try it on";
-  $("#btnTry").addEventListener("click",()=>{ window.__fitLoad = outfit ? outfit.map(i=>i.id) : null; showTab("fit"); });
+  $("#btnTry").addEventListener("click",()=>{ if(!isPrem()){ showTab("fit"); return; } window.__fitLoad = outfit ? outfit.map(i=>i.id) : null; showTab("fit"); });
   window.STY = {
     get items(){ return state.items; }, COLORS, CATS, src, cap, esc, I, svg, toast,
     todaysLook(){ if(!outfit) generate(); return (outfit||[]).map(i=>i.id); },
