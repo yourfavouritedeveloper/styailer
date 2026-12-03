@@ -355,7 +355,7 @@
   .rrow .info small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
   #shopView > .storeTop{margin-bottom:14px}
 
-  .logo.img{background:#fff;border:1px solid var(--line);padding:7px}
+  .logo.img{background:#fff;border:1px solid var(--line);padding:6px 9px}
   .logo.img img{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
@@ -926,7 +926,7 @@
   function pinned(){ if(!state.pinned) state.pinned = isPrem() ? ["zara","tommy","lacoste","polo"] : ["zara","bershka","hm"]; return state.pinned; }
   function togglePin(id){ const p=pinned(); const i=p.indexOf(id); if(i>=0) p.splice(i,1); else p.push(id); save(); toast(i>=0?`Unpinned ${storeOf(id).name}`:`Pinned ${storeOf(id).name}`); renderShop(); }
   // Store logos: public-domain wordmark files from Wikimedia Commons, with an initials tile as fallback
-  const logo = (st,size=48) => `<span class="logo ${st.logo?"img":""}" style="width:${size}px;height:${size}px;font-size:${st.mark.length>2?Math.round(size*.26):Math.round(size*.4)}px">${st.logo?`<img src="https://upload.wikimedia.org/wikipedia/commons/${st.logo}" alt="${esc(st.name)}" onerror="this.parentNode.classList.remove('img');this.replaceWith(document.createTextNode('${esc(st.mark)}'))">`:esc(st.mark)}</span>`;
+  const logo = (st,size=48) => `<span class="logo ${st.logo?"img":""}" style="width:${st.logo?Math.round(size*1.7):size}px;height:${size}px;font-size:${st.mark.length>2?Math.round(size*.26):Math.round(size*.4)}px">${st.logo?`<img src="https://upload.wikimedia.org/wikipedia/commons/${st.logo}" alt="${esc(st.name)}" onerror="this.parentNode.classList.remove('img');this.replaceWith(document.createTextNode('${esc(st.mark)}'))">`:esc(st.mark)}</span>`;
   function storeInfo(st){ return CATALOG.filter(p=>p.store===st.id).map(p=>({p,g:gainFor(p)})).sort((a,b)=>b.g.n-a.g.n); }
   function storeCard(st){
     const prods=storeInfo(st), best=prods[0];
